@@ -1882,7 +1882,15 @@
      display: 'standalone',
 --- a/apps/web/app/onboarding/page.tsx
 +++ b/apps/web/app/onboarding/page.tsx
-@@ -188,7 +188,7 @@
+@@ -13,6 +13,7 @@
+ import { useRouter } from 'next/navigation'
+ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+ import { AccountCard, machineName } from '@/components/account-card'
++import { LocalMacComputer, useLocalMacPairing } from '@/components/ddbot-local-computer'
+ import { HarnessLogo } from '@/components/harness-logo'
+ import { StatusBadge } from '@/components/status-badge'
+ import { SetupWorkspaceSwitcher } from '@/components/workspace-switcher'
+@@ -188,7 +189,7 @@
          {error ? (
            <p className="text-center text-sm text-destructive-text">{error}</p>
          ) : (
@@ -1891,7 +1899,7 @@
          )}
        </Shell>
      )
-@@ -198,10 +198,8 @@
+@@ -198,10 +199,8 @@
        return (
          <Shell>
            <div className="flex flex-col items-center gap-3">
@@ -1904,7 +1912,7 @@
            </div>
          </Shell>
        )
-@@ -211,19 +209,17 @@
+@@ -211,19 +210,17 @@
            {error ? (
              <div className="flex flex-col items-center gap-3">
                <p className="text-center text-sm text-destructive-text">{error}</p>
@@ -1928,7 +1936,7 @@
        >
          <Card>
            <CardContent className="flex flex-col gap-4">
-@@ -231,21 +227,16 @@
+@@ -231,21 +228,16 @@
                <div key={i.id} className="flex items-center gap-3">
                  <div className="flex min-w-0 flex-1 flex-col">
                    <span className="truncate font-semibold">{i.organization}</span>
@@ -1953,7 +1961,7 @@
        </Shell>
      )
    }
-@@ -256,12 +247,10 @@
+@@ -256,12 +248,10 @@
          {error ? (
            <div className="flex flex-col items-center gap-3">
              <p className="text-center text-sm text-destructive-text">{error}</p>
@@ -1968,7 +1976,16 @@
          )}
        </Shell>
      )
-@@ -289,15 +278,15 @@
+@@ -281,7 +271,7 @@
+     return (
+       <>
+         <SetupWorkspaceSwitcher me={me} />
+-        <ConnectAI onReady={reload} guest={!!me.guest} />
++        <ConnectAI key={me.activeWorkspaceId + ":" + me.memberId} onReady={reload} me={me} />
+       </>
+     )
+ 
+@@ -289,15 +279,15 @@
      <>
        <SetupWorkspaceSwitcher me={me} />
        <Shell
@@ -1988,7 +2005,7 @@
                </div>
                {error && <p className="text-sm text-destructive-text">{error}</p>}
                <Button
-@@ -305,13 +294,9 @@
+@@ -305,13 +295,9 @@
                  size="lg"
                  className="w-full"
                  disabled={busy || (me.role !== 'owner' && me.role !== 'admin')}
@@ -2004,7 +2021,7 @@
                )}
              </form>
            </CardContent>
-@@ -405,27 +390,20 @@
+@@ -405,27 +391,20 @@
  function TerminalHelp({ onNewCode }: { onNewCode: () => void }) {
    return (
      <div className="flex flex-col gap-2 rounded-xl border px-3.5 py-3 text-xs text-muted-foreground">
@@ -2038,7 +2055,7 @@
        </ul>
      </div>
    )
-@@ -441,14 +419,14 @@
+@@ -441,14 +420,14 @@
  
  const PRICE = (
    <>
@@ -2055,7 +2072,39 @@
    </>
  )
  
-@@ -662,13 +640,11 @@
+@@ -461,12 +440,14 @@
+  */
+ function ConnectAI({
+   onReady,
+-  guest,
++  me,
+ }: {
+   onReady: () => Promise<Me | undefined>
+   /** A guest (docs/guests.md): their own computer only, Brigade Cloud once the account is saved. */
+-  guest: boolean
++  me: Me
+ }) {
++  const guest = !!me.guest
++  const localMac = useLocalMacPairing()
+   const router = useRouter()
+   const accounts = useApi<Account[]>('/accounts')
+   const computers = useApi<ComputersResponse>('/computers')
+@@ -614,12 +595,12 @@
+   // would stop them, so it links by the button, which the app asks about first (docs/guests.md).
+   const linkedHere = useRef(false)
+   useEffect(() => {
+-    if (!inApp || !computers.data || machine || linkedHere.current) return
++    if (localMac !== false || !inApp || !computers.data || machine || linkedHere.current) return
+     linkedHere.current = true
+     void computerTaken().then((taken) => {
+       if (!taken.linked && !taken.linking) void linkHere()
+     })
+-  }, [inApp, computers.data, machine, linkHere])
++  }, [inApp, computers.data, machine, linkHere, localMac])
+ 
+   // On Chromebooks the command is the way in: show it straight away.
+   const linuxLink = useRef(false)
+@@ -662,13 +643,11 @@
    if (finishing)
      return (
        <Shell
@@ -2072,7 +2121,7 @@
        </Shell>
      )
  
-@@ -681,18 +657,14 @@
+@@ -681,18 +660,14 @@
            disabled={busy}
            onClick={() => void signIn(computerId, 'claude_code')}
          >
@@ -2093,7 +2142,7 @@
        </div>
      )
  
-@@ -700,8 +672,8 @@
+@@ -700,8 +675,8 @@
      <CardHead
        icon={<Cloud />}
        violet
@@ -2104,7 +2153,7 @@
        aside={aside}
      />
    )
-@@ -712,21 +684,13 @@
+@@ -712,21 +687,13 @@
          {cloudHead(<p className="text-xl font-extrabold tracking-tight">{STARTER_PRICE}</p>)}
          <ul className="flex flex-col gap-2 text-sm [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground">
            <li className="flex gap-2.5">
@@ -2130,7 +2179,7 @@
        </CardContent>
      </Card>
    ) : cloudUsable ? (
-@@ -735,10 +699,7 @@
+@@ -735,10 +702,7 @@
          {cloudHead(<StatusBadge status={cloudUsable.online ? 'online' : 'starting'} />)}
          {signInButtons(cloudUsable.id)}
          {!cloudUsable.online && !signingInOn(cloudUsable.id) && (
@@ -2142,7 +2191,7 @@
          )}
        </CardContent>
      </Card>
-@@ -746,18 +707,14 @@
+@@ -746,18 +710,14 @@
      <Card>
        <CardContent className="flex flex-col gap-4">
          {cloudHead(<StatusBadge status="active" />)}
@@ -2163,7 +2212,7 @@
          <Button
            variant="outline"
            className="self-start"
-@@ -766,14 +723,12 @@
+@@ -766,14 +726,12 @@
                computers.reload(),
              )
            }
@@ -2180,7 +2229,7 @@
    /** Brigade.app's download and link, where it runs teammates: a Mac, a Linux desktop (a .deb,
     * or the AppImage for other distributions), or a Windows PC. */
    const app: {
-@@ -789,12 +744,12 @@
+@@ -789,12 +747,12 @@
      device === 'linux'
        ? {
            os: 'Linux',
@@ -2197,7 +2246,7 @@
            terminal: true,
          }
        : device === 'mac'
-@@ -803,8 +758,8 @@
+@@ -803,8 +761,8 @@
              name: 'Mac',
              icon: <AppleLogo />,
              url: MAC_APP_URL,
@@ -2208,7 +2257,7 @@
              terminal: true,
            }
          : device === 'windows' && windowsReady
-@@ -813,8 +768,8 @@
+@@ -813,8 +771,8 @@
                name: 'PC',
                icon: <WindowsLogo />,
                url: WINDOWS_APP_URL,
@@ -2219,7 +2268,7 @@
                terminal: false,
              }
            : null
-@@ -822,31 +777,27 @@
+@@ -822,31 +780,27 @@
    const downloads = [
      {
        name: 'macOS',
@@ -2258,7 +2307,7 @@
        </Waiting>
      )
  
-@@ -856,19 +807,14 @@
+@@ -856,39 +810,35 @@
          <CardHead
            icon={device === 'mac' ? <AppleLogo /> : <Laptop />}
            title={machineName(machine)}
@@ -2281,7 +2330,11 @@
            </>
          )}
        </CardContent>
-@@ -878,17 +824,16 @@
+     </Card>
++  ) : localMac === null ? null : localMac ? (
++    <LocalMacComputer me={me} onStart={() => { void computers.reload(); void check() }} />
+   ) : app ? (
+     <Card className={cn(!link && 'bg-transparent shadow-none')}>
        <CardContent className="flex flex-col gap-4">
          <CardHead
            icon={<Laptop />}
@@ -2303,7 +2356,7 @@
            </>
          ) : !link ? (
            <>
-@@ -898,7 +843,7 @@
+@@ -898,7 +848,7 @@
                <Button size="lg" variant="outline" className="flex-1 rounded-r-none" asChild>
                  <a href={app.url} onClick={() => void getLink()}>
                    {app.icon}
@@ -2312,7 +2365,7 @@
                  </a>
                </Button>
                <DropdownMenu>
-@@ -907,13 +852,13 @@
+@@ -907,13 +857,13 @@
                      size="lg"
                      variant="outline"
                      className="rounded-l-none border-l-0 px-3 has-[>svg]:px-3"
@@ -2328,7 +2381,7 @@
                    {downloads.map((d) => (
                      <DropdownMenuItem key={d.url} asChild>
                        <a href={d.url} onClick={() => void getLink()}>
-@@ -928,9 +873,7 @@
+@@ -928,9 +878,7 @@
                    <DropdownMenuSeparator />
                    <DropdownMenuItem asChild>
                      <a href={RELEASES_URL} target="_blank" rel="noreferrer">
@@ -2339,7 +2392,7 @@
                    </DropdownMenuItem>
                  </DropdownMenuContent>
                </DropdownMenu>
-@@ -938,11 +881,10 @@
+@@ -938,11 +886,10 @@
            </>
          ) : terminal || !link.appLink ? (
            <>
@@ -2353,7 +2406,7 @@
              {device === 'linux' && slow && !expired && (
                <TerminalHelp onNewCode={() => void getLink()} />
              )}
-@@ -955,13 +897,11 @@
+@@ -955,13 +902,11 @@
                    <Check aria-hidden className="size-3" />
                  </span>
                  <span className="flex flex-col gap-0.5">
@@ -2369,7 +2422,7 @@
                    {device === 'windows' && (
                      <span className="text-xs text-muted-foreground">{WINDOWS_UNSIGNED_HINT}</span>
                    )}
-@@ -972,23 +912,21 @@
+@@ -972,23 +917,21 @@
                    2
                  </span>
                  <span className="flex flex-col items-start gap-2">
@@ -2397,7 +2450,7 @@
                  <div className="mt-2.5">
                    <Command command={link.command} />
                  </div>
-@@ -1003,31 +941,24 @@
+@@ -1003,31 +946,24 @@
        <CardContent className="flex flex-col gap-4">
          <CardHead
            icon={<Terminal />}
@@ -2436,7 +2489,7 @@
          )}
        </CardContent>
      </Card>
-@@ -1038,33 +969,30 @@
+@@ -1038,33 +974,30 @@
            icon={<Laptop />}
            title={
              device === 'windows'
@@ -2478,7 +2531,7 @@
            </p>
          )}
        </CardContent>
-@@ -1072,19 +1000,19 @@
+@@ -1072,19 +1005,19 @@
    ) : null
  
    return (
@@ -2501,7 +2554,7 @@
              </div>
            )}
            {machineCard}
-@@ -1094,14 +1022,10 @@
+@@ -1094,14 +1027,10 @@
                  <Cloud />
                </Tile>
                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
