@@ -1887,7 +1887,7 @@
            <p className="text-center text-sm text-destructive-text">{error}</p>
          ) : (
 -          <p className="text-center text-sm text-muted-foreground">Loading…</p>
-+          <p className="text-center text-sm text-muted-foreground">{"正在装入..."}</p>
++          <p className="text-center text-sm text-muted-foreground">{"正在加载…"}</p>
          )}
        </Shell>
      )
@@ -1915,7 +1915,7 @@
              </div>
            ) : (
 -            <p className="text-center text-sm text-muted-foreground">Setting up your workspace…</p>
-+            <p className="text-center text-sm text-muted-foreground">{"准备工作区..."}</p>
++            <p className="text-center text-sm text-muted-foreground">{"正在创建工作区…"}</p>
            )}
          </Shell>
        )
@@ -1923,8 +1923,8 @@
        <Shell
 -        title="You were invited"
 -        description="Join your team, or start a workspace of your own."
-+        title={"你被邀请了"}
-+        description={"加入你的团队,或开始自己的工作区。"}
++        title={"你收到了团队邀请"}
++        description={"你可以接受邀请加入团队，也可以创建自己的工作区。"}
        >
          <Card>
            <CardContent className="flex flex-col gap-4">
@@ -1934,7 +1934,7 @@
                    <span className="truncate font-semibold">{i.organization}</span>
 -                  <span className="truncate text-xs text-muted-foreground">
 -                    Invited by {i.invitedBy}
-+                  <span className="truncate text-xs text-muted-foreground">{"受邀者 "}{i.invitedBy}
++                  <span className="truncate text-xs text-muted-foreground">{"邀请人："}{i.invitedBy}
                    </span>
                  </div>
 -                <Button disabled={busy} onClick={() => void join(i)}>
@@ -1949,7 +1949,7 @@
 -        <Button variant="ghost" disabled={busy} onClick={() => void createProject()}>
 -          Start my own workspace
 -        </Button>
-+        <Button variant="ghost" disabled={busy} onClick={() => void createProject()}>{"开始我自己的工作区"}</Button>
++        <Button variant="ghost" disabled={busy} onClick={() => void createProject()}>{"创建自己的工作区"}</Button>
        </Shell>
      )
    }
@@ -1964,7 +1964,7 @@
            </div>
          ) : (
 -          <p className="text-center text-sm text-muted-foreground">Setting up your workspace…</p>
-+          <p className="text-center text-sm text-muted-foreground">{"准备工作区..."}</p>
++          <p className="text-center text-sm text-muted-foreground">{"正在创建工作区…"}</p>
          )}
        </Shell>
      )
@@ -1975,7 +1975,7 @@
 -        title="Create a workspace"
 -        description="A workspace is one business or project. It has its own AI teammates, computer and run log."
 +        title={"创建工作区"}
-+        description={"工作区是一个业务或项目,它有自己的AI团队成员,计算机和运行日志."}
++        description={"你可以为一项业务或一个项目建立工作区，单独管理 AI 队友、电脑和任务记录。"}
        >
          <Card>
            <CardContent>
@@ -1984,7 +1984,7 @@
 -                <Label htmlFor="name">Workspace name</Label>
 -                <Input id="name" name="name" placeholder="Customer support" required />
 +                <Label htmlFor="name">{"工作区名称"}</Label>
-+                <Input id="name" name="name" placeholder={"客户支助"} required />
++                <Input id="name" name="name" placeholder={"客户支持"} required />
                </div>
                {error && <p className="text-sm text-destructive-text">{error}</p>}
                <Button
@@ -2000,7 +2000,7 @@
 -                <p className="text-sm text-muted-foreground">
 -                  Ask an owner or admin to create a workspace.
 -                </p>
-+                <p className="text-sm text-muted-foreground">{"请所有者或管理员创建工作区 。"}</p>
++                <p className="text-sm text-muted-foreground">{"请联系所有者或管理员创建工作区。"}</p>
                )}
              </form>
            </CardContent>
@@ -2009,17 +2009,17 @@
    return (
      <div className="flex flex-col gap-2 rounded-xl border px-3.5 py-3 text-xs text-muted-foreground">
 -      <p className="text-sm text-foreground">Still nothing? Look at the terminal:</p>
-+      <p className="text-sm text-foreground">{"还是什么都没有?"}</p>
++      <p className="text-sm text-foreground">{"还没连上？请查看终端里的提示。"}</p>
        <ul className="flex list-disc flex-col gap-1.5 pl-4">
          <li>
 -          <code>curl: command not found</code>: install curl (on Debian or Ubuntu,{' '}
 -          <code>sudo apt install curl</code>), then run the command again.
 -        </li>
-+          <code>curl: command not found</code>{": 安装卷曲(在Debian或Ubuntu上,"}{' '}
-+          <code>sudo apt install curl</code>{"),然后再次运行命令。"}</li>
++          <code>curl: command not found</code> 表示需要安装 curl。在 Debian 或 Ubuntu 上运行
++          <code>sudo apt install curl</code>，安装完成后重试。</li>
          <li>
 -          <code>Could not link</code>: each code links one machine, once, for 10 minutes.{' '}
-+          <code>Could not link</code>{":每个代码连接一台机器,一次,10分钟."}{' '}
++          <code>Could not link</code> 表示连接失败。每个配对码只能连接一台电脑，有效期为 10 分钟。
            <button
              type="button"
              className="text-foreground underline underline-offset-4"
@@ -2029,29 +2029,46 @@
 -          </button>{' '}
 -          and run the new command.
 -        </li>
-+          >{"获取新代码"}</button>{' '}{"并运行新的命令。"}</li>
++          >{"获取新配对码"}</button>，然后运行新命令。</li>
          <li>
 -          <code>connected to</code> and nothing here: keep that terminal open, this page follows in
 -          a few seconds.
 -        </li>
-+          <code>connected to</code>{" 这里什么都没有:保持终端打开,这页在几秒钟后就会开始。"}</li>
++          <code>connected to</code> 表示已连接。请保持终端打开，页面会在几秒后自动更新。</li>
        </ul>
      </div>
    )
+@@ -441,14 +419,14 @@
+ 
+ const PRICE = (
+   <>
+-    $99<span className="text-xs font-medium text-muted-foreground"> / month</span>
++    $99<span className="text-xs font-medium text-muted-foreground"> / 月</span>
+   </>
+ )
+ 
+ /** Cloud's entry plan, offered first in onboarding: 100 hours a month. */
+ const STARTER_PRICE = (
+   <>
+-    $15<span className="text-xs font-medium text-muted-foreground"> / month</span>
++    $15<span className="text-xs font-medium text-muted-foreground"> / 月</span>
+   </>
+ )
+ 
 @@ -662,13 +640,11 @@
    if (finishing)
      return (
        <Shell
 -        title="Your team is ready"
 -        description="Chief, your first teammate, is setting up your team with you."
-+        title={"你的人准备好了"}
-+        description={"Chief你的第一个队友 正在和你组建你的团队"}
++        title={"你的 AI 团队已就绪"}
++        description={"Chief 是你的第一位 AI 队友，会帮你组建团队。"}
        >
          <p className="flex items-center justify-center gap-2.5 text-sm">
 -          <span aria-hidden className="size-2 animate-pulse rounded-full bg-primary" />
 -          Meeting Chief… starting your first thread.
 -        </p>
-+          <span aria-hidden className="size-2 animate-pulse rounded-full bg-primary" />{"会议Chief开始你的第一线。"}</p>
++          <span aria-hidden className="size-2 animate-pulse rounded-full bg-primary" />{"正在打开与 Chief 的首次对话…"}</p>
        </Shell>
      )
  
@@ -2062,7 +2079,7 @@
 -          <HarnessLogo harness="claude_code" />
 -          Sign in with Claude
 -        </Button>
-+          <HarnessLogo harness="claude_code" />{"和克劳德签个名"}</Button>
++          <HarnessLogo harness="claude_code" />{"使用 Claude 账号登录"}</Button>
          <Button
            size="lg"
            variant="outline"
@@ -2072,7 +2089,7 @@
 -          <HarnessLogo harness="codex" />
 -          Sign in with ChatGPT (Codex)
 -        </Button>
-+          <HarnessLogo harness="codex" />{"签入ChatGPT(Codex)"}</Button>
++          <HarnessLogo harness="codex" />{"使用 ChatGPT 账号登录 Codex"}</Button>
        </div>
      )
  
@@ -2082,8 +2099,8 @@
        violet
 -      title="Brigade Cloud"
 -      meta="Your team's own computer, always on"
-+      title={"Brigade云头"}
-+      meta={"你的团队的电脑,总是打开"}
++      title={"Brigade 云电脑"}
++      meta={"团队专用的云电脑，可全天在线"}
        aside={aside}
      />
    )
@@ -2094,22 +2111,22 @@
 -            <Moon aria-hidden />
 -            Works with your laptop closed
 -          </li>
-+            <Moon aria-hidden />{"用你的笔记本电脑工作"}</li>
++            <Moon aria-hidden />{"合上笔记本后，队友也能继续工作"}</li>
            <li className="flex gap-2.5">
 -            <Timer aria-hidden />
 -            100 hours of cloud computer a month
 -          </li>
-+            <Timer aria-hidden />{"每月100小时云计算机"}</li>
++            <Timer aria-hidden />{"每月含 100 小时云电脑使用时间"}</li>
            <li className="flex gap-2.5">
 -            <Wallet aria-hidden />
 -            Uses your Claude or ChatGPT plan
 -          </li>
-+            <Wallet aria-hidden />{"使用你的克劳德或ChatGPT计划"}</li>
++            <Wallet aria-hidden />{"沿用你的 Claude 或 ChatGPT 订阅"}</li>
          </ul>
 -        <Button size="lg" disabled={busy} onClick={() => subscribe('starter')}>
 -          Start with Cloud
 -        </Button>
-+        <Button size="lg" disabled={busy} onClick={() => subscribe('starter')}>{"从云开始"}</Button>
++        <Button size="lg" disabled={busy} onClick={() => subscribe('starter')}>{"开通云电脑"}</Button>
        </CardContent>
      </Card>
    ) : cloudUsable ? (
@@ -2121,7 +2138,7 @@
 -            Your cloud computer is starting. Sign-in begins as soon as it is up, which takes a few
 -            minutes the first time.
 -          </p>
-+          <p className="text-center text-xs text-muted-foreground">{"你的云端电脑已经开始了 签到就马上开始 第一次需要几分钟时间"}</p>
++          <p className="text-center text-xs text-muted-foreground">{"云电脑正在启动。首次启动需要几分钟，准备好后即可登录。"}</p>
          )}
        </CardContent>
      </Card>
@@ -2132,7 +2149,7 @@
 -        <Waiting title="Getting your cloud computer ready…">
 -          A few minutes the first time. Sign-in opens here as soon as it is up.
 -        </Waiting>
-+        <Waiting title={"准备你的云计算机..."}>{"第一次几分钟后 签到就在这里开业"}</Waiting>
++        <Waiting title={"正在准备云电脑…"}>{"首次启动需要几分钟，随后这里会显示登录入口。"}</Waiting>
        </CardContent>
      </Card>
    ) : failed ? (
@@ -2142,11 +2159,11 @@
 -        <p className="text-sm text-muted-foreground">
 -          Your cloud computer could not be set up. Try again, or use your own computer.
 -        </p>
-+        <p className="text-sm text-muted-foreground">{"您的云端计算机无法设置。请再试一次,或者使用您的计算机 。"}</p>
++        <p className="text-sm text-muted-foreground">{"云电脑未能启动。你可以重试，也可以使用自己的电脑。"}</p>
          <Button
            variant="outline"
            className="self-start"
-@@ -766,9 +723,7 @@
+@@ -766,14 +723,12 @@
                computers.reload(),
              )
            }
@@ -2157,17 +2174,72 @@
        </CardContent>
      </Card>
    ) : null
-@@ -792,7 +747,7 @@
-           name: 'computer',
+ 
+-  const free = <StatusBadge status="free" tone="success" />
++  const free = <StatusBadge status="free" tone="success" label="免费" />
+   /** Brigade.app's download and link, where it runs teammates: a Mac, a Linux desktop (a .deb,
+    * or the AppImage for other distributions), or a Windows PC. */
+   const app: {
+@@ -789,12 +744,12 @@
+     device === 'linux'
+       ? {
+           os: 'Linux',
+-          name: 'computer',
++          name: '电脑',
            icon: <Laptop />,
            url: LINUX_DEB_URL,
 -          label: 'Download Brigade for Linux (.deb)',
-+          label: "下载Brigade用于 Linux (.deb)",
-           meta: 'Uses the Claude or Codex login already on it. Your teammates work while it is on.',
-           asks: 'Brigade asks before it installs anything.',
+-          meta: 'Uses the Claude or Codex login already on it. Your teammates work while it is on.',
+-          asks: 'Brigade asks before it installs anything.',
++          label: "下载 Linux 版 Brigade（.deb）",
++          meta: '使用本机已登录的 Claude 或 Codex 账号，电脑开机时队友即可工作。',
++          asks: 'Brigade 会在安装前征求你的同意。',
            terminal: true,
-@@ -837,16 +792,12 @@
-   const waitFor = (what: string, code: 'code' | 'link') =>
+         }
+       : device === 'mac'
+@@ -803,8 +758,8 @@
+             name: 'Mac',
+             icon: <AppleLogo />,
+             url: MAC_APP_URL,
+-            meta: 'Uses the Claude or Codex login already on it. Your teammates work while your Mac is awake.',
+-            asks: 'Brigade.app asks before it installs anything.',
++            meta: '使用本机已登录的 Claude 或 Codex 账号。Mac 保持唤醒时，队友即可工作。',
++            asks: 'Brigade 会在安装前征求你的同意。',
+             terminal: true,
+           }
+         : device === 'windows' && windowsReady
+@@ -813,8 +768,8 @@
+               name: 'PC',
+               icon: <WindowsLogo />,
+               url: WINDOWS_APP_URL,
+-              meta: 'You sign in to Claude or ChatGPT once it is linked. Your teammates work while your PC is on.',
+-              asks: 'Brigade asks before it installs anything, then sets itself up in a few minutes.',
++              meta: '连接后登录 Claude 或 ChatGPT。电脑开机时，队友即可工作。',
++              asks: 'Brigade 会在安装前征求你的同意，接下来需要几分钟完成设置。',
+               terminal: false,
+             }
+           : null
+@@ -822,31 +777,27 @@
+   const downloads = [
+     {
+       name: 'macOS',
+-      detail: 'Apple Silicon and Intel · .dmg',
++      detail: 'Apple 芯片和 Intel 芯片 · .dmg',
+       url: MAC_APP_URL,
+       icon: <AppleLogo />,
+     },
+-    { name: 'Windows', detail: 'Installer · .exe', url: WINDOWS_APP_URL, icon: <WindowsLogo /> },
++    { name: 'Windows', detail: '安装程序 · .exe', url: WINDOWS_APP_URL, icon: <WindowsLogo /> },
+     { name: 'Linux · Ubuntu, Debian', detail: '.deb', url: LINUX_DEB_URL, icon: <Laptop /> },
+-    { name: 'Linux · other', detail: '.AppImage', url: LINUX_APPIMAGE_URL, icon: <Laptop /> },
++    { name: 'Linux · 其他发行版', detail: '.AppImage', url: LINUX_APPIMAGE_URL, icon: <Laptop /> },
+   ]
+   const until = link && new Date(link.expiresAt).toLocaleTimeString([], { timeStyle: 'short' })
+   const expired = !!link && Date.parse(link.expiresAt) <= now
+   const slow = !!link && now - link.issuedAt >= SLOW_LINK_MS
+   /** Waiting for the machine while its code works; a new code once it expired. */
+-  const waitFor = (what: string, code: 'code' | 'link') =>
++  const waitFor = (what: string, credential: '配对码' | '配对链接') =>
      expired ? (
        <div className="flex flex-col items-start gap-2 rounded-xl bg-muted px-3.5 py-3">
 -        <p className="text-sm">
@@ -2175,42 +2247,48 @@
 -        </p>
 -        <Button size="sm" variant="outline" onClick={() => void getLink()}>
 -          Get a new {code}
-+        <p className="text-sm">{"这个 "}{code}{" 过期于您的 "}{what}{" 连接。"}</p>
-+        <Button size="sm" variant="outline" onClick={() => void getLink()}>{"换个新衣服 "}{code}
++        <p className="text-sm">{what} 尚未连接，{credential}已过期。</p>
++        <Button size="sm" variant="outline" onClick={() => void getLink()}>重新获取{credential}
          </Button>
        </div>
      ) : (
 -      <Waiting title={`Waiting for your ${what}…`}>
 -        This page goes on by itself once it connects. The {code} works once, until {until}.
-+      <Waiting title={`等着你${what}…`}>{"此页面一旦连接,便会自行继续。 "}{code}{" 工作过一次,直到 "}{until}.
++      <Waiting title={`正在等待${what}连接…`}>连接成功后会自动进入下一步。{credential}只能使用一次，有效期至 {until}。
        </Waiting>
      )
  
-@@ -861,14 +812,9 @@
+@@ -856,19 +807,14 @@
+         <CardHead
+           icon={device === 'mac' ? <AppleLogo /> : <Laptop />}
+           title={machineName(machine)}
+-          meta="Your computer · linked"
++          meta="本机已连接"
+           aside={<StatusBadge status="online" />}
          />
          {!signingInOn(machine.id) && (
            <>
 -            <p className="text-sm text-muted-foreground">
 -              No Claude or Codex login on it yet. Sign in on the vendor&apos;s page:
 -            </p>
-+            <p className="text-sm text-muted-foreground">{"没有克劳德或Codex已登录 。在供应商的页面上签名 :"}</p>
++            <p className="text-sm text-muted-foreground">{"这台电脑还没有登录 Claude 或 Codex。请选择一个账号登录。"}</p>
              {signInButtons(machine.id)}
 -            <p className="text-center text-xs text-muted-foreground">
 -              Already signed in with <code>claude</code> or <code>codex</code> in a terminal? It
 -              shows up here by itself.
 -            </p>
-+            <p className="text-center text-xs text-muted-foreground">{"已经签入 "}<code>claude</code>{" 或 "}<code>codex</code>{" 在终点站里?"}</p>
++            <p className="text-center text-xs text-muted-foreground">如果你已在终端登录 <code>claude</code> 或 <code>codex</code>，账号会自动显示在这里。</p>
            </>
          )}
        </CardContent>
-@@ -878,15 +824,14 @@
+@@ -878,17 +824,16 @@
        <CardContent className="flex flex-col gap-4">
          <CardHead
            icon={<Laptop />}
 -          title="Run them on your computer"
 -          meta="Free · works while your computer is on"
 +          title={"在你的电脑上运行"}
-+          meta={"免费 —— 计算机打开时工作"}
++          meta={"使用本机免费，电脑保持开机时队友即可工作"}
            aside={cloudCard ? undefined : free}
          />
          {inApp && !terminal ? (
@@ -2218,16 +2296,19 @@
              <Button size="lg" onClick={() => void linkHere()}>
 -              {app.icon}
 -              Link this {app.name}
-+              {app.icon}{"链接 "}{app.name}
++              {app.icon}连接这台{app.name}
              </Button>
-             {link && waitFor(app.name, 'link')}
+-            {link && waitFor(app.name, 'link')}
++            {link && waitFor(app.name, '配对链接')}
            </>
+         ) : !link ? (
+           <>
 @@ -898,7 +843,7 @@
                <Button size="lg" variant="outline" className="flex-1 rounded-r-none" asChild>
                  <a href={app.url} onClick={() => void getLink()}>
                    {app.icon}
 -                  {app.label ?? `Download Brigade for ${app.os}`}
-+                  {app.label ?? `下载Brigade(单位:千美元)${app.os}`}
++                  {app.label ?? `下载 ${app.os} 版 Brigade`}
                  </a>
                </Button>
                <DropdownMenu>
@@ -2243,7 +2324,7 @@
                  </DropdownMenuTrigger>
                  <DropdownMenuContent align="end" className="w-64">
 -                  <DropdownMenuLabel>Download Brigade.app</DropdownMenuLabel>
-+                  <DropdownMenuLabel>{"下载Brigade应用"}</DropdownMenuLabel>
++                  <DropdownMenuLabel>{"下载 Brigade 客户端"}</DropdownMenuLabel>
                    {downloads.map((d) => (
                      <DropdownMenuItem key={d.url} asChild>
                        <a href={d.url} onClick={() => void getLink()}>
@@ -2254,26 +2335,30 @@
 -                      <ExternalLink />
 -                      All releases on GitHub
 -                    </a>
-+                      <ExternalLink />{"所有发布日期:GitHub"}</a>
++                      <ExternalLink />{"在 GitHub 查看所有版本"}</a>
                    </DropdownMenuItem>
                  </DropdownMenuContent>
                </DropdownMenu>
-@@ -938,8 +881,7 @@
+@@ -938,11 +881,10 @@
            </>
          ) : terminal || !link.appLink ? (
            <>
 -            <p className="text-sm text-muted-foreground">
 -              Run this in a terminal on {device === 'mac' ? 'your Mac' : 'it'}:
-+            <p className="text-sm text-muted-foreground">{"在终端中运行此功能 "}{device === 'mac' ? "你的麦克" : "说吧"}:
++            <p className="text-sm text-muted-foreground">在这台电脑的终端里运行下面的命令。
              </p>
              <Command command={link.command} />
-             {waitFor(device === 'mac' ? 'Mac' : 'machine', 'code')}
+-            {waitFor(device === 'mac' ? 'Mac' : 'machine', 'code')}
++            {waitFor(device === 'mac' ? 'Mac' : '电脑', '配对码')}
+             {device === 'linux' && slow && !expired && (
+               <TerminalHelp onNewCode={() => void getLink()} />
+             )}
 @@ -955,13 +897,11 @@
                    <Check aria-hidden className="size-3" />
                  </span>
                  <span className="flex flex-col gap-0.5">
 -                  <span className="text-muted-foreground">Download Brigade for {app.os}</span>
-+                  <span className="text-muted-foreground">{"下载Brigade(单位:千美元) "}{app.os}</span>
++                  <span className="text-muted-foreground">下载 {app.os} 版 Brigade</span>
                    <a
                      href={app.url}
                      className="text-xs text-muted-foreground underline underline-offset-4"
@@ -2284,12 +2369,12 @@
                    {device === 'windows' && (
                      <span className="text-xs text-muted-foreground">{WINDOWS_UNSIGNED_HINT}</span>
                    )}
-@@ -972,14 +912,12 @@
+@@ -972,23 +912,21 @@
                    2
                  </span>
                  <span className="flex flex-col items-start gap-2">
 -                  <span className="font-semibold">Open it and link this workspace</span>
-+                  <span className="font-semibold">{"打开并链接此工作区"}</span>
++                  <span className="font-semibold">{"打开 Brigade，连接到这个工作区"}</span>
                    <span className="text-xs text-muted-foreground">{app.asks}</span>
                    {!expired && (
                      <Button asChild>
@@ -2297,16 +2382,18 @@
 -                        <ExternalLink aria-hidden />
 -                        Open in Brigade
 -                      </a>
-+                        <ExternalLink aria-hidden />{"打开Brigade"}</a>
++                        <ExternalLink aria-hidden />{"在 Brigade 中打开"}</a>
                      </Button>
                    )}
                  </span>
-@@ -988,7 +926,7 @@
-             {waitFor(app.name, 'link')}
+               </li>
+             </ol>
+-            {waitFor(app.name, 'link')}
++            {waitFor(app.name, '配对链接')}
              {app.terminal && (
                <details className="text-xs text-muted-foreground">
 -                <summary className="cursor-pointer text-center">Or run it in a terminal</summary>
-+                <summary className="cursor-pointer text-center">{"或者在终端里运行"}</summary>
++                <summary className="cursor-pointer text-center">{"也可以在终端运行命令"}</summary>
                  <div className="mt-2.5">
                    <Command command={link.command} />
                  </div>
@@ -2316,8 +2403,8 @@
            icon={<Terminal />}
 -          title="Run them on this Chromebook"
 -          meta="In its Linux environment, on the claude or codex login there. Your teammates work while it is on."
-+          title={"用这个Chromebook来运行它们"}
-+          meta={"在其Linux环境中,在claude或codex登录那里。您队友在比赛期间工作。"}
++          title={"在这台 Chromebook 上运行队友"}
++          meta={"队友使用 Linux 环境中已登录的 Claude 或 Codex 账号，电脑开机时即可工作。"}
            aside={free}
          />
          {link ? (
@@ -2326,18 +2413,19 @@
 -              <li>
 -                Turn on Linux: Settings, About ChromeOS, Developers, Linux development environment,
 -                Set up. Skip this if the Terminal app already lists <code>penguin</code>.
-+              <li>{"打开 Linux: 设置、关于 ChromeOS 、 开发者、 Linux 开发环境、 设置。如果终端应用程序已经列出,请跳过此操作 "}<code>penguin</code>.
++              <li>在「设置 → 关于 ChromeOS → 开发者」中设置 Linux 开发环境。如果终端里已有 <code>penguin</code>，可以跳过这一步。
                </li>
 -              <li>
 -                Open the Terminal app and pick <code>penguin</code>. Not Ctrl+Alt+T: that terminal,
 -                crosh, can&apos;t run the command.
 -              </li>
 -              <li>Run this there:</li>
-+              <li>{"打开终端应用程序并选择 "}<code>penguin</code>{"。不是 Ctrl+Alt+T:那个终端, crosh,不能运行命令 。"}</li>
-+              <li>{"运行这里:"}</li>
++              <li>打开「终端」应用并选择 <code>penguin</code>。快捷键 Ctrl+Alt+T 打开的是 crosh，无法运行这条命令。</li>
++              <li>{"在终端里运行下面的命令。"}</li>
              </ol>
              <Command command={link.command} />
-             {waitFor('Chromebook', 'code')}
+-            {waitFor('Chromebook', 'code')}
++            {waitFor('Chromebook', '配对码')}
              {slow && !expired && <TerminalHelp onNewCode={() => void getLink()} />}
            </>
          ) : (
@@ -2354,30 +2442,31 @@
              device === 'windows'
 -              ? "Teammates don't run on Windows yet"
 -              : 'Have a Mac or Linux machine?'
-+              ? "队友还没有在Windows上运行"
-+              : "有Mac或Linux机器吗?"
++              ? "当前版本暂不支持在 Windows 上运行队友"
++              : "你有 Mac 或 Linux 电脑吗？"
            }
            meta={
              device === 'windows'
 -              ? 'They run for free on a Mac or Linux machine, on its Claude or Codex login'
 -              : 'Your teammates can run there, on its Claude or Codex login'
-+              ? "他们免费跑在Mac或Linux机上,在它的克劳德或Codex登录"
-+              : "你的队友可以跑去克劳德那里Codex登录"
++              ? "你可以在 Mac 或 Linux 电脑上免费运行队友，使用那台电脑上的 Claude 或 Codex 账号。"
++              : "队友可以使用那台电脑上已登录的 Claude 或 Codex 账号。"
            }
            aside={free}
          />
          {link ? (
            <>
 -            <p className="text-sm text-muted-foreground">Run this in a terminal on it:</p>
-+            <p className="text-sm text-muted-foreground">{"在它上面的终端上运行这个 :"}</p>
++            <p className="text-sm text-muted-foreground">{"在那台电脑的终端里运行下面的命令。"}</p>
              <Command command={link.command} />
-             {waitFor('machine', 'code')}
+-            {waitFor('machine', 'code')}
++            {waitFor('电脑', '配对码')}
              {slow && !expired && <TerminalHelp onNewCode={() => void getLink()} />}
            </>
          ) : (
 -          <p className="text-sm text-muted-foreground">
 -            Open this page on it to link it, or link it later from Computers.{' '}
-+          <p className="text-sm text-muted-foreground">{"在它上打开这个页面以链接它,或者在稍后从计算机上链接它."}{' '}
++          <p className="text-sm text-muted-foreground">{"在那台电脑上打开本页即可连接，也可以稍后在「电脑」中连接。"}{' '}
              <button
                type="button"
                className="text-foreground underline underline-offset-4"
@@ -2394,21 +2483,21 @@
  
    return (
 -    <Shell title="Give your teammates a computer">
-+    <Shell title={"给队友一台电脑"}>
++    <Shell title={"选择运行 AI 队友的电脑"}>
        {signingIn.map((a) => (
          <AccountCard key={a.id} account={a} login={logins[a.id] ?? a.login} onAct={act} />
        ))}
  
        {!computers.data ? (
 -        <p className="text-center text-sm text-muted-foreground">Loading…</p>
-+        <p className="text-center text-sm text-muted-foreground">{"正在装入..."}</p>
++        <p className="text-center text-sm text-muted-foreground">{"正在加载…"}</p>
        ) : (
          <>
            {cloudCard}
            {cloudCard && machineCard && (
              <div className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
 -              {planNeeded ? 'or, for free' : 'and, for free'}
-+              {planNeeded ? "或免费" : "免费的"}
++              {planNeeded ? "或免费使用本机" : "也可免费使用本机"}
              </div>
            )}
            {machineCard}
@@ -2420,8 +2509,8 @@
 -                <p className="text-xs text-muted-foreground">
 -                  Your teammates keep working when your computer sleeps
 -                </p>
-+                <p className="text-sm font-semibold">{"Brigade云( Cloud ) : "}{PRICE}</p>
-+                <p className="text-xs text-muted-foreground">{"你的队友在电脑睡觉时 继续工作"}</p>
++                <p className="text-sm font-semibold">{"Brigade 云电脑 · "}{PRICE}</p>
++                <p className="text-xs text-muted-foreground">{"你的电脑休眠后，云端队友仍可继续工作"}</p>
                </div>
 -              <Button variant="outline" size="sm" disabled={busy} onClick={() => subscribe()}>
 -                Start
@@ -2432,36 +2521,61 @@
          </>
 --- a/apps/web/app/onboarding/questions.tsx
 +++ b/apps/web/app/onboarding/questions.tsx
-@@ -74,8 +74,8 @@
+@@ -5,13 +5,14 @@
+ import { Card, CardContent } from '@/components/ui/card'
+ import { api } from '@/lib/api'
+ import { cn } from '@/lib/utils'
++import { optionsZh, questionsZh } from '@/lib/onboarding-zh'
+ import { Shell } from './shell'
+ 
+ type Option = { id: string; label: string }
+ 
+ /** A question's options in a random order, `other` kept last; a scale stays in its order. */
+ function ordered(question: (typeof ONBOARDING_QUESTIONS)[number]): Option[] {
+-  const options = [...question.options] as Option[]
++  const options = optionsZh(question)
+   if (!question.shuffle) return options
+   const other = options.filter((o) => o.id === 'other')
+   const rest = options.filter((o) => o.id !== 'other')
+@@ -74,8 +75,8 @@
  
    return (
      <Shell
 -      title="Let's tailor Brigade to you"
 -      description="Four quick taps, and Chief suggests the teammates that fit your work."
-+      title={"我们来裁缝吧Brigade给您"}
-+      description={"四个快水龙头,和Chief推荐适合你工作的队友"}
++      title={"组建你的 AI 团队"}
++      description={"回答四个简短的问题，团队负责人 Chief 会为你推荐合适的 AI 队友。"}
      >
        <Card>
          <CardContent className="flex flex-col gap-5">
-@@ -118,9 +118,7 @@
+@@ -88,7 +89,7 @@
+             ))}
+           </div>
+           <h2 id="onboarding-question" className="text-lg font-semibold">
+-            {question.title}
++            {questionsZh[question.key].title}
+           </h2>
+           <div
+             role="radiogroup"
+@@ -118,9 +119,7 @@
            </div>
            <div className="flex justify-between text-sm text-muted-foreground">
              {step > 0 ? (
 -              <button type="button" className="hover:text-foreground" onClick={back}>
 -                Back
 -              </button>
-+              <button type="button" className="hover:text-foreground" onClick={back}>{"返回"}</button>
++              <button type="button" className="hover:text-foreground" onClick={back}>上一步</button>
              ) : (
                <span />
              )}
-@@ -129,9 +127,7 @@
+@@ -129,9 +128,7 @@
                className="hover:text-foreground"
                disabled={sending}
                onClick={skip}
 -            >
 -              Skip
 -            </button>
-+            >{"跳过"}</button>
++            >跳过</button>
            </div>
          </CardContent>
        </Card>
@@ -9377,12 +9491,99 @@
      )
 --- a/apps/web/components/first-meeting.tsx
 +++ b/apps/web/components/first-meeting.tsx
+@@ -18,49 +18,49 @@
+ const BY_ROLE: { match: RegExp; jobs: string[] }[] = [
+   {
+     match: /engineer|develop|code|coding|software|programm|devops|\bqa\b/i,
+-    jobs: ['Fix a bug in my app', 'Review my latest pull request', 'Build a small feature'],
++    jobs: ['修复应用里的一个问题', '审查我最近提交的代码改动', '开发一个小功能'],
+   },
+   {
+     match: /support|customer|help ?desk|success/i,
+-    jobs: ['Answer my support inbox', 'Draft replies to open tickets', 'Write a help article'],
++    jobs: ['回复客服邮箱里的来信', '为待处理的工单起草回复', '撰写一篇帮助文档'],
+   },
+   {
+     match: /seo|search engine/i,
+     jobs: [
+-      'Audit my site’s SEO',
+-      'Find keywords I should rank for',
+-      'Write an article for my blog',
++      '检查网站的搜索引擎优化情况',
++      '找出值得争取搜索排名的关键词',
++      '写一篇博客文章',
+     ],
+   },
+   {
+     match: /market|growth|social|content|brand|copy|writer/i,
+-    jobs: ['Write a post about my product', 'Plan this week’s content', 'Look at my site’s copy'],
++    jobs: ['写一条介绍产品的社交媒体帖子', '安排本周的内容选题', '审阅我的网站文案'],
+   },
+   {
+     match: /sales|outreach|lead|prospect|business dev/i,
+-    jobs: ['Find 10 leads for my product', 'Draft a cold email', 'Follow up with my leads'],
++    jobs: ['为我的产品寻找 10 个潜在客户', '起草一封客户开发邮件', '跟进潜在客户'],
+   },
+   {
+     match: /design|ui|ux/i,
+-    jobs: ['Design a landing page', 'Review my app’s screens', 'Make a mockup of an idea'],
++    jobs: ['设计一个产品落地页', '看看我的应用界面有哪些地方可以改进', '把我的想法画成设计稿'],
+   },
+   {
+     match: /research|analy|data/i,
+     jobs: [
+-      'Research my competitors',
+-      'Dig into a question for me',
+-      'Summarize what’s new in my field',
++      '调研竞争对手',
++      '帮我深入研究一个问题',
++      '整理行业近期动态',
+     ],
+   },
+ ]
+ 
+ const GENERIC = [
+-  'Tell me what you can do for me',
+-  'Look at my website and suggest work',
+-  'Research something for me',
++  '介绍一下你能帮我做什么',
++  '看看我的网站，建议下一步做什么',
++  '帮我做一次调研',
+ ]
+ 
+-const CHIEF = ['Set up my team', 'Look at my website and suggest what to hand off', 'Plan my week']
++const CHIEF = ['帮我组建团队', '看看我的网站，建议哪些工作可以交给队友', '安排我这周的工作']
+ 
+ /**
+  * Chief before there is a team: its first meeting asks for the person's website, and what they
+@@ -72,18 +72,18 @@
+ 
+ /** What Chief says first in a workspace with no team yet: one thing to send, no questions. */
+ const SETUP_GREETING = (name: string) =>
+-  `Hi! I’m ${name}. I run your team. Send me your website or repo: I’ll read it, do a first small job for you, and suggest who should be on your team.`
++  `你好，我是 ${name}，负责带领你的 AI 团队。把网站或代码仓库发给我，我会先帮你完成一件小事，再推荐合适的队友。`
+ 
+ /** What the teammate says first, and the jobs it offers. */
+ export function firstWords(teammate: Pick<Teammate, 'name' | 'title' | 'kind' | 'instructions'>) {
+   if (teammate.kind === 'chief')
+     return {
+-      greeting: `Hi! I’m ${teammate.name}. I run your team: tell me what you’re working on and I’ll hand it to the right teammate, or set one up.`,
++      greeting: `你好，我是 ${teammate.name}，负责协调团队。告诉我你在忙什么，我会把任务交给合适的队友，需要时也可以帮你创建新队友。`,
+       jobs: CHIEF,
+     }
+   const role = teammate.title.trim()
+   return {
+-    greeting: `Hi! I’m ${teammate.name}${role ? `, your ${role.toLowerCase()}` : ''}. Hand me one real job and I’ll get it done.`,
++    greeting: `你好，我是 ${teammate.name}${role ? `（${role}）` : ''}。你想先交给我什么任务？`,
+     jobs: BY_ROLE.find((r) => r.match.test(`${role} ${teammate.instructions}`))?.jobs ?? GENERIC,
+   }
+ }
 @@ -134,26 +134,26 @@
        </div>
        <div className="ml-9 flex flex-col gap-0.5 rounded-[1.3rem] rounded-tl-[0.45rem] bg-muted p-2">
          <p className="px-2 pt-1.5 pb-2 text-sm font-semibold">
 -          {setup ? 'Where can I look?' : 'What should we start with?'}
-+          {setup ? "我在哪里可以看看吗?" : "我们从什么开始?"}
++          {setup ? "从哪里可以了解你的项目？" : "你想从哪件事开始？"}
          </p>
          {setup ? (
            <>
@@ -9390,24 +9591,24 @@
                letter="A"
 -              placeholder="yoursite.com or github.com/you/app"
 -              label="Your website or repository"
-+              placeholder={"或 github.com/you/app (中文(简体) )."}
-+              label={"您的网站或寄存器"}
++              placeholder={"粘贴网站或代码仓库地址"}
++              label={"网站或代码仓库地址"}
                onSend={send}
              />
              <WriteRow
                letter="B"
 -              placeholder="No site yet? Tell me what you’re building"
 -              label="What you are building"
-+              placeholder={"还没有网站?告诉我你们在建什么"}
-+              label={"你正在建造的东西"}
++              placeholder={"还没有网站？简单介绍一下你的项目"}
++              label={"项目简介"}
                onSend={send}
              />
              <WriteRow
                letter="C"
 -              placeholder="Something else"
 -              label="Something else"
-+              placeholder={"还有一件事"}
-+              label={"还有一件事"}
++              placeholder={"其他想交给我的事"}
++              label={"其他想交给我的事"}
                onSend={send}
              />
            </>
@@ -9417,8 +9618,8 @@
                letter={LETTERS[jobs.length]!}
 -              placeholder="Something else"
 -              label="Something else"
-+              placeholder={"还有一件事"}
-+              label={"还有一件事"}
++              placeholder={"其他想交给我的事"}
++              label={"其他想交给我的事"}
                onSend={send}
              />
            </>
@@ -9437,7 +9638,7 @@
 -            <SlidersHorizontal aria-hidden />
 -            Shape {teammate.name}’s role
 -          </Chip>
-+            <SlidersHorizontal aria-hidden />{"形状 "}{teammate.name}{"其作用"}</Chip>
++            <SlidersHorizontal aria-hidden />设置 {teammate.name} 的职责</Chip>
          )}
        </div>
      </div>
@@ -23110,6 +23311,15 @@
    }
 --- a/apps/web/components/thread-panel.tsx
 +++ b/apps/web/components/thread-panel.tsx
+@@ -10,7 +10,7 @@
+ // open it there; docking it again goes back to the page you were on.
+ // ⌘J (Ctrl+J) shows it, brings it in front of a preview or a file, or hides it;
+ // ⌘⇧K starts a thread without it (components/quick-thread.tsx).
+-import { chiefFirstMessage } from '@brigade/contracts'
++import { chiefFirstMessageZh as chiefFirstMessage } from '@/lib/onboarding-zh'
+ import { ArrowLeft, ChevronRight, Laptop, LoaderCircle, Maximize2, X } from 'lucide-react'
+ import { useRouter } from 'next/navigation'
+ import {
 @@ -558,7 +558,7 @@
    ) : undefined
    return (
@@ -25864,3 +26074,14 @@
    return date.toLocaleDateString([], {
      weekday: 'long',
      month: 'long',
+--- a/apps/web/lib/windows-app.ts
++++ b/apps/web/lib/windows-app.ts
+@@ -11,7 +11,7 @@
+  * yet (.github/workflows/desktop-release.yml): without it, a person can stop at that warning.
+  */
+ export const WINDOWS_UNSIGNED_HINT =
+-  "Your browser or Windows may warn about the installer, as it isn't signed yet: keep the file, then choose More info and Run anyway."
++  "此安装程序尚未签名，浏览器或 Windows 可能会提示风险。确认来源后，可保留文件，并在 Windows 提示中选择「更多信息」和「仍要运行」。"
+ 
+ /** The first Brigade.app that runs teammates on Windows: those before only show the dashboard. */
+ export const WINDOWS_RUNNER_SINCE = '0.4.6'
