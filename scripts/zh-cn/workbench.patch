@@ -5,13 +5,21 @@
  import type { ReactNode } from 'react'
  
 -export const metadata: Metadata = { title: 'Sign in · Brigade' }
-+export const metadata: Metadata = { title: "登录 · Brigade" }
++export const metadata: Metadata = { title: "登录 · DD Bot" }
  
  export default function Layout({ children }: { children: ReactNode }) {
    return children
 --- a/apps/web/app/(auth)/sign-in/page.tsx
 +++ b/apps/web/app/(auth)/sign-in/page.tsx
-@@ -41,7 +41,7 @@
+@@ -2,6 +2,7 @@
+ import { useRouter } from 'next/navigation'
+ import { useEffect, useRef, useState } from 'react'
+ import { BrigadeMark } from '@/components/brigade-mark'
++import { LocalAccountForm } from '@/components/local-account-form'
+ import { EmailSignIn } from '@/components/email-sign-in'
+ import { GoogleSignIn } from '@/components/google-sign-in'
+ import { AuthLink } from '@/components/landing/auth-link'
+@@ -41,7 +42,7 @@
        return location.replace(afterSignIn())
      }
      const failed = query.get('error')
@@ -20,7 +28,7 @@
      if (!inDesktopApp()) return
      setApp('browser')
      const code = query.get('desktop_code')
-@@ -66,11 +66,11 @@
+@@ -66,11 +67,11 @@
      void authClient
        .$fetch('/desktop/redeem', { method: 'POST', body: { code, verifier } })
        .then(({ error }) => {
@@ -30,11 +38,11 @@
          location.replace(inCaptureWindow() ? '/app/capture' : afterSignIn())
        })
 -      .catch(() => setError('Could not reach Brigade. Check your connection and try again.'))
-+      .catch(() => setError("无法到达Brigade。检查您的连接并再次尝试。"))
++      .catch(() => setError("无法连接 DD Bot，请检查本机服务后重试。"))
    }, [])
  
    async function browser() {
-@@ -79,7 +79,7 @@
+@@ -79,7 +80,7 @@
        await signInWithBrowser()
        setApp('waiting')
      } catch {
@@ -43,15 +51,15 @@
      }
    }
  
-@@ -111,17 +111,15 @@
+@@ -111,17 +112,15 @@
            <BrigadeMark className="size-14" />
            <div className="flex flex-col gap-1.5">
              <h1 className="text-3xl font-extrabold tracking-tight">
 -              {guest ? 'Welcome to Brigade' : 'Sign in to Brigade'}
-+              {guest ? "欢迎光临Brigade" : "登录 Brigade"}
++              {guest ? "欢迎使用 DD Bot" : "登录 DD Bot"}
              </h1>
 -            <p className="text-sm text-muted-foreground">Your AI teammates are waiting.</p>
-+            <p className="text-sm text-muted-foreground">{"你的 AI 队友已准备就绪。"}</p>
++            <p className="text-sm text-muted-foreground">{"有事滴一下。"}</p>
            </div>
          </div>
          {guest === 'starting' && !signingIn.current ? (
@@ -64,7 +72,7 @@
                <button
                  type="button"
                  onClick={() => {
-@@ -129,26 +127,18 @@
+@@ -129,26 +128,18 @@
                    setGuest('offered')
                  }}
                  className="self-center text-sm text-muted-foreground underline-offset-4 hover:underline"
@@ -95,7 +103,7 @@
                  )
                )}
                {guest && !linked && !linking && (
-@@ -159,16 +149,11 @@
+@@ -159,16 +150,11 @@
                      disabled={guest === 'starting'}
                      onClick={() => void startWithoutAccount()}
                    >
@@ -115,7 +123,7 @@
                    </div>
                  </>
                )}
-@@ -177,14 +162,9 @@
+@@ -177,14 +163,9 @@
                  variant={guest && !linked && !linking ? 'outline' : 'default'}
                  className="w-full"
                  onClick={browser}
@@ -132,7 +140,7 @@
                )}
                {error && <p className="text-sm text-destructive-text">{error}</p>}
                {guest && (linked || linking) && (
-@@ -194,7 +174,7 @@
+@@ -194,7 +175,7 @@
                    onClick={() => void startWithoutAccount()}
                    className="self-center text-sm text-muted-foreground underline-offset-4 hover:underline"
                  >
@@ -141,7 +149,11 @@
                  </button>
                )}
              </CardContent>
-@@ -205,26 +185,21 @@
+@@ -202,29 +183,26 @@
+         ) : (
+           <Card>
+             <CardContent className="flex flex-col gap-5">
++              <LocalAccountForm onSignedIn={signedIn}>
                <GoogleSignIn onError={setError} />
                {error && <p className="text-sm text-destructive-text">{error}</p>}
                <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -152,6 +164,7 @@
                </div>
 -              <EmailSignIn withPassword submitLabel="Sign in" onSignedIn={signedIn} />
 +              <EmailSignIn withPassword submitLabel={"登录"} onSignedIn={signedIn} />
++              </LocalAccountForm>
                <LegalConsent />
              </CardContent>
            </Card>
@@ -179,21 +192,42 @@
  import type { ReactNode } from 'react'
  
 -export const metadata: Metadata = { title: 'Sign up · Brigade' }
-+export const metadata: Metadata = { title: "报名...Brigade" }
++export const metadata: Metadata = { title: "注册 · DD Bot" }
  
  export default function Layout({ children }: { children: ReactNode }) {
    return children
 --- a/apps/web/app/(auth)/sign-up/page.tsx
 +++ b/apps/web/app/(auth)/sign-up/page.tsx
-@@ -18,20 +18,18 @@
+@@ -2,6 +2,7 @@
+ import { useRouter } from 'next/navigation'
+ import { useState } from 'react'
+ import { BrigadeMark } from '@/components/brigade-mark'
++import { LocalAccountForm } from '@/components/local-account-form'
+ import { EmailSignIn } from '@/components/email-sign-in'
+ import { GoogleSignIn } from '@/components/google-sign-in'
+ import { AuthLink } from '@/components/landing/auth-link'
+@@ -13,45 +14,43 @@
+   const router = useRouter()
+   const [error, setError] = useState<string>()
+ 
++  function signedIn() {
++    markSignedIn()
++    const next = afterSignIn()
++    if (next === '/app') router.push('/onboarding')
++    else location.assign(next)
++  }
++
+   return (
+     <main className="flex min-h-svh items-center justify-center px-4 py-12">
        <div className="flex w-full max-w-sm flex-col gap-7">
          <div className="flex flex-col items-center gap-4 text-center">
            <BrigadeMark className="size-14" />
 -          <h1 className="text-3xl font-extrabold tracking-tight">Create your account</h1>
-+          <h1 className="text-3xl font-extrabold tracking-tight">{"创建您的账户"}</h1>
++          <h1 className="text-3xl font-extrabold tracking-tight">{"注册 DD Bot"}</h1>
          </div>
          <Card>
            <CardContent className="flex flex-col gap-5">
++            <LocalAccountForm register onSignedIn={signedIn}>
              <GoogleSignIn onError={setError} />
              {error && <p className="text-sm text-destructive-text">{error}</p>}
              <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -205,11 +239,17 @@
              <EmailSignIn
                withName
 -              submitLabel="Create account"
+-              onSignedIn={() => {
+-                markSignedIn()
+-                // On to ?next= (an invitation, say), else onboarding.
+-                const next = afterSignIn()
+-                if (next === '/app') router.push('/onboarding')
+-                else location.assign(next)
+-              }}
 +              submitLabel={"创建账号"}
-               onSignedIn={() => {
-                 markSignedIn()
-                 // On to ?next= (an invitation, say), else onboarding.
-@@ -43,15 +41,12 @@
++              onSignedIn={signedIn}
+             />
++            </LocalAccountForm>
              <LegalConsent />
            </CardContent>
          </Card>
@@ -1802,15 +1842,20 @@
      )
 --- a/apps/web/app/layout.tsx
 +++ b/apps/web/app/layout.tsx
-@@ -10,7 +10,7 @@
+@@ -9,10 +9,10 @@
+ export const metadata: Metadata = {
    // Makes the link preview's address (app/opengraph-image.png) absolute, as sites that read it need.
    metadataBase: new URL('https://www.brigade.lol'),
-   title: 'Brigade',
+-  title: 'Brigade',
 -  description: 'The control plane for a business run with AI teammates.',
-+  description: "与AI队友一起经营业务的控制飞机.",
++  title: 'DD Bot',
++  description: '有事滴一下。',
    // Added to the Home Screen, it opens as an app: the only way an iPhone gets notifications.
-   appleWebApp: { capable: true, title: 'Brigade', statusBarStyle: 'default' },
+-  appleWebApp: { capable: true, title: 'Brigade', statusBarStyle: 'default' },
++  appleWebApp: { capable: true, title: 'DD Bot', statusBarStyle: 'default' },
  }
+ 
+ export const viewport: Viewport = {
 @@ -28,7 +28,7 @@
  
  export default function RootLayout({ children }: { children: ReactNode }) {
@@ -1820,6 +1865,21 @@
        <head>
          <link rel="preconnect" href="https://fonts.googleapis.com" />
          <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+--- a/apps/web/app/manifest.ts
++++ b/apps/web/app/manifest.ts
+@@ -4,9 +4,9 @@
+ export default function manifest(): MetadataRoute.Manifest {
+   return {
+     id: '/app',
+-    name: 'Brigade',
+-    short_name: 'Brigade',
+-    description: 'The control plane for a business run with AI teammates.',
++    name: 'DD Bot',
++    short_name: 'DD Bot',
++    description: '有事滴一下。',
+     start_url: '/app',
+     scope: '/',
+     display: 'standalone',
 --- a/apps/web/app/onboarding/page.tsx
 +++ b/apps/web/app/onboarding/page.tsx
 @@ -188,7 +188,7 @@
@@ -1839,7 +1899,7 @@
 -              Could not reach Brigade. Check your connection and try again.
 -            </p>
 -            <Button onClick={readInvitations}>Try again</Button>
-+            <p className="text-center text-sm text-destructive-text">{"无法到达Brigade。检查您的连接并再次尝试。"}</p>
++            <p className="text-center text-sm text-destructive-text">{"无法连接 DD Bot，请检查本机服务后重试。"}</p>
 +            <Button onClick={readInvitations}>{"再试一次"}</Button>
            </div>
          </Shell>
@@ -2405,6 +2465,20 @@
            </div>
          </CardContent>
        </Card>
+--- a/apps/web/app/page.tsx
++++ b/apps/web/app/page.tsx
+@@ -16,9 +16,9 @@
+ import { getProofNumbers, REPO_URL } from '@/lib/github-proof'
+ import { pageMetadata, SITE_URL } from '@/lib/page-metadata'
+ 
+-const title = 'Brigade · AI teammates that run your whole company'
++const title = 'DD Bot · 有事滴一下。'
+ const description =
+-  'AI teammates that code, answer customers, run marketing and chase leads on the Claude or ChatGPT plan you already pay for. Open source, free on your computer.'
++  'DD Bot 是基于 Brigade 的本机 AI 队友工作台。'
+ 
+ // Static: prerendered at build, never revalidated. Its GitHub numbers are read at build
+ // too (next.config.ts, lib/github-proof.ts), so rendering it never calls GitHub.
 --- a/apps/web/components/account-card.tsx
 +++ b/apps/web/components/account-card.tsx
 @@ -50,7 +50,7 @@
@@ -2823,15 +2897,22 @@
      </form>
 --- a/apps/web/components/app-loader.tsx
 +++ b/apps/web/components/app-loader.tsx
-@@ -9,7 +9,7 @@
+@@ -9,12 +9,12 @@
      <div className="flex min-h-svh flex-col items-center justify-center gap-3 bg-background">
        <div
          role="status"
 -        aria-label="Loading Brigade"
-+        aria-label={"正在装入Brigade"}
++        aria-label={"正在打开 DD Bot"}
          className="loader-blur inline-flex px-2 py-1 font-brand text-[26px] font-extrabold tracking-[-0.045em]"
        >
-         {[...'Brigade'].map((letter, i) => (
+-        {[...'Brigade'].map((letter, i) => (
++        {[...'DD Bot'].map((letter, i) => (
+           <span key={i} aria-hidden="true">
+-            {letter}
++            {letter === ' ' ? '\u00a0' : letter}
+           </span>
+         ))}
+       </div>
 --- a/apps/web/components/app-sheet.tsx
 +++ b/apps/web/components/app-sheet.tsx
 @@ -255,15 +255,14 @@
@@ -4099,16 +4180,24 @@
              >
 --- a/apps/web/components/build-info.tsx
 +++ b/apps/web/components/build-info.tsx
-@@ -23,10 +23,10 @@
+@@ -16,17 +16,17 @@
+         // Without the clipboard (an insecure page, a refused permission) the line stays on
+         // screen to read: no error to report.
+         navigator.clipboard
+-          ?.writeText(`Brigade v${VERSION} (${BUILD})`)
++          ?.writeText(`DD Bot v${VERSION} (${BUILD})`)
+           .then(() => {
+             setCopied(true)
+             setTimeout(() => setCopied(false), 1500)
            })
            .catch(() => {})
        }}
 -      aria-label={copied ? 'Copied' : `Copy Brigade v${VERSION}, build ${BUILD}`}
-+      aria-label={copied ? "已复制" : `复制 Brigade 版本 ${VERSION} 和构建号 ${BUILD}`}
++      aria-label={copied ? "已复制" : `复制 DD Bot 版本 ${VERSION} 和构建号 ${BUILD}`}
        className="text-muted-foreground hover:text-foreground self-start rounded font-mono text-xs transition-colors"
      >
 -      {copied ? 'Copied' : `Brigade v${VERSION} · build ${BUILD}`}
-+      {copied ? "已复制" : `Brigade v${VERSION} · 构建 ${BUILD}`}
++      {copied ? "已复制" : `DD Bot v${VERSION} · 构建 ${BUILD}`}
      </button>
    )
  }
@@ -5948,7 +6037,7 @@
      (pathname !== DESKTOP_SIGN_IN && (!me.data.activeWorkspaceId || !me.data.aiReady))
    )
 -    return <AppLoader note={unreachable ? 'Cannot reach Brigade. Trying again…' : undefined} />
-+    return <AppLoader note={unreachable ? "无法到达Brigade再来一次..." : undefined} />
++    return <AppLoader note={unreachable ? "正在重新连接 DD Bot…" : undefined} />
    const data = me.data
    const workspace = data.workspaces.find((w) => w.id === data.activeWorkspaceId)
    // What Home's Needs you holds, counted beside Home in the sidebar: the one count of
@@ -5961,7 +6050,19 @@
                        onClick={() => setSearching(true)}
                      >
                        <Search />
-@@ -528,7 +528,7 @@
+@@ -512,8 +512,9 @@
+                             workspace={workspace}
+                             className="bg-sidebar-primary text-sidebar-primary-foreground size-8"
+                           />
+-                          <span className="truncate font-semibold group-data-[collapsible=icon]:hidden">
+-                            {workspace?.name}
++                          <span className="grid min-w-0 text-left group-data-[collapsible=icon]:hidden">
++                            <span className="truncate font-semibold">DD Bot</span>
++                            <span className="truncate text-xs text-muted-foreground">{workspace?.name}</span>
+                           </span>
+                           <ChevronDown className="text-muted-foreground size-3.5! group-data-[collapsible=icon]:hidden" />
+                         </SidebarMenuButton>
+@@ -528,7 +529,7 @@
                      {frame !== 'mac' && (
                        <>
                          <RoundButton
@@ -5970,7 +6071,7 @@
                            onClick={() => setSearching(true)}
                          >
                            <Search />
-@@ -541,9 +541,9 @@
+@@ -541,9 +542,9 @@
                  {/* Folded: the same two as icons of the rail. */}
                  <SidebarMenu className="hidden group-data-[collapsible=icon]:flex">
                    <SidebarMenuItem>
@@ -5982,7 +6083,7 @@
                      </SidebarMenuButton>
                    </SidebarMenuItem>
                    <NewThreadRailItem />
-@@ -555,12 +555,12 @@
+@@ -555,12 +556,12 @@
                  <SidebarGroup className="py-0">
                    <SidebarMenu>
                      <SidebarMenuItem>
@@ -5998,7 +6099,7 @@
                                <span className="bg-warning/15 text-warning ml-auto shrink-0 rounded-full px-1.5 text-[0.6875rem] leading-4 font-semibold tabular-nums">
                                  {waitingOnYou}
                                </span>
-@@ -576,15 +576,15 @@
+@@ -576,15 +577,15 @@
                          <SidebarMenuItem>
                            <SidebarMenuButton
                              asChild
@@ -6017,7 +6118,7 @@
                                  >
                                    <span className="bg-primary/15 text-primary ml-auto shrink-0 rounded-full px-1.5 text-[0.6875rem] leading-4 font-semibold tabular-nums">
                                      {inboxWaiting}
-@@ -598,12 +598,12 @@
+@@ -598,12 +599,12 @@
                          <SidebarMenuItem>
                            <SidebarMenuButton
                              asChild
@@ -6032,7 +6133,7 @@
                              </Link>
                            </SidebarMenuButton>
                          </SidebarMenuItem>
-@@ -614,12 +614,12 @@
+@@ -614,12 +615,12 @@
                        <SidebarMenuItem>
                          <SidebarMenuButton
                            asChild
@@ -6047,7 +6148,7 @@
                            </Link>
                          </SidebarMenuButton>
                        </SidebarMenuItem>
-@@ -627,24 +627,24 @@
+@@ -627,24 +628,24 @@
                      <SidebarMenuItem>
                        <SidebarMenuButton
                          asChild
@@ -6076,7 +6177,7 @@
                          </Link>
                        </SidebarMenuButton>
                      </SidebarMenuItem>
-@@ -662,7 +662,7 @@
+@@ -662,7 +663,7 @@
                      <>
                        <RailMenu
                          icon={FolderKanban}
@@ -6085,7 +6186,7 @@
                          href="/app/projects"
                          active={pathname.startsWith('/app/projects')}
                          items={sidebarProjects
-@@ -672,7 +672,7 @@
+@@ -672,7 +673,7 @@
                              label: p.name,
                              icon: <ProjectIcon project={p} />,
                            }))}
@@ -6094,7 +6195,7 @@
                        />
                        <TeammatesRailMenu teammates={sidebarTeammates} admin={isAdmin(data)} />
                      </>
-@@ -697,7 +697,7 @@
+@@ -697,7 +698,7 @@
                      <DropdownMenuTrigger asChild>
                        <button
                          type="button"
@@ -6103,7 +6204,7 @@
                          className="focus-visible:ring-sidebar-ring shrink-0 rounded-full outline-none focus-visible:ring-2"
                        >
                          <Avatar className="size-9 group-data-[collapsible=icon]:size-8">
-@@ -722,16 +722,13 @@
+@@ -722,16 +723,13 @@
                            <DropdownMenuItem onSelect={() => setSaving('save')}>
                              <span className="grid min-w-0 flex-1 leading-tight">
                                <span className="truncate font-semibold">{data.user.name}</span>
@@ -6122,7 +6223,7 @@
                          </>
                        ) : (
                          // Who they are, and their profile a click away (Settings › Profile).
-@@ -747,9 +744,8 @@
+@@ -747,9 +745,8 @@
                        )}
                        <DropdownMenuSeparator />
                        <DropdownMenuItem onSelect={() => openSettings()}>
@@ -6134,7 +6235,7 @@
                          </span>
                        </DropdownMenuItem>
                        <DropdownMenuSeparator />
-@@ -758,12 +754,10 @@
+@@ -758,12 +755,10 @@
                        {/* Theme on one row: three icon segments, kept open on pick so the change shows. */}
                        <div
                          role="group"
@@ -6149,7 +6250,7 @@
                            {THEMES.map(({ value, label, icon: Icon }) => (
                              <Hint key={value} label={label}>
                                <DropdownMenuItem
-@@ -792,32 +786,29 @@
+@@ -792,32 +787,29 @@
                        </div>
                        {wornTheme && !safeLook && (
                          <DropdownMenuItem onSelect={() => void takeOffTheme()}>
@@ -6188,7 +6289,7 @@
                        </DropdownMenuItem>
                      </DropdownMenuContent>
                    </DropdownMenu>
-@@ -862,10 +853,10 @@
+@@ -862,10 +854,10 @@
  function ConnectAppsButton() {
    const { isMobile, setOpenMobile } = useSidebar()
    return (
@@ -6201,7 +6302,7 @@
          data-look="connect-apps"
          onClick={() => {
            if (isMobile) setOpenMobile(false)
-@@ -875,9 +866,7 @@
+@@ -875,9 +867,7 @@
        >
          <Plug className="hidden size-4 group-data-[collapsible=icon]:block" />
          {/* Too narrow for the words: the logos alone, never a cut-off label. */}
@@ -6212,7 +6313,7 @@
          <span aria-hidden className="flex group-data-[collapsible=icon]:hidden">
            {APP_TILES.map(({ kind, fan }) => (
              <span
-@@ -954,7 +943,7 @@
+@@ -954,7 +944,7 @@
    return (
      // The first stop of ⌥↑ / ⌥↓, above Today: it opens the new-thread page, where it stands
      // while that page shows.
@@ -6221,7 +6322,7 @@
        <Plus />
      </RoundButton>
    )
-@@ -966,13 +955,13 @@
+@@ -966,13 +956,13 @@
    return (
      <SidebarMenuItem>
        <SidebarMenuButton
@@ -6237,7 +6338,7 @@
        </SidebarMenuButton>
      </SidebarMenuItem>
    )
-@@ -1000,7 +989,7 @@
+@@ -1000,7 +990,7 @@
  export function SidebarToggle({ className }: { className?: string }) {
    const { open, isMobile } = useSidebar()
    const mac = useIsMac()
@@ -6246,7 +6347,7 @@
    return (
      <SidebarTrigger
        // On a phone, round like the + across from it; wider, a plain icon in the sidebar's header.
-@@ -1009,7 +998,7 @@
+@@ -1009,7 +999,7 @@
          className,
        )}
        aria-label={label}
@@ -6255,7 +6356,7 @@
      />
    )
  }
-@@ -1022,7 +1011,7 @@
+@@ -1022,7 +1012,7 @@
    return (
      <RailMenu
        icon={UsersRound}
@@ -6264,7 +6365,7 @@
        active={pathname.startsWith('/app/teammates')}
        items={teammates.map((t) => ({
          id: t.id,
-@@ -1034,7 +1023,7 @@
+@@ -1034,7 +1024,7 @@
        action={
          admin
            ? {
@@ -6273,7 +6374,7 @@
                onSelect: () => openTeammate(NEW_TEAMMATE) || router.push('/app/teammates/new'),
              }
            : undefined
-@@ -1108,8 +1097,8 @@
+@@ -1108,8 +1098,8 @@
  
  export function timeAgo(iso: string) {
    const seconds = Math.round((Date.now() - new Date(iso).getTime()) / 1000)
@@ -10050,9 +10151,12 @@
  }
 --- a/apps/web/components/home/hero.tsx
 +++ b/apps/web/components/home/hero.tsx
-@@ -25,24 +25,17 @@
+@@ -23,26 +23,19 @@
+       <div className={h('wrap top-in')}>
+         <Link className={h('word')} href="/">
            <BrigadeMark className={h('word-mark')} />
-           Brigade
+-          Brigade
++          DD Bot
          </Link>
 -        <nav aria-label="Main" className={h('nav')}>
 -          <Link className={h('nav-l hide-s')} href="/pricing">
@@ -10061,10 +10165,11 @@
 -          <a className={h('nav-l hide-s')} href="/docs">
 -            Docs
 -          </a>
+-          <a className={h('nav-l')} href={REPO_URL}>
 +        <nav aria-label={"主要内容"} className={h('nav')}>
 +          <Link className={h('nav-l hide-s')} href="/pricing">{"定价"}</Link>
 +          <a className={h('nav-l hide-s')} href="/docs">{"文档"}</a>
-           <a className={h('nav-l')} href={REPO_URL}>
++          <a className={h('nav-l')} href="https://github.com/ZDDDDD5/brigade">
              GitHub
            </a>
 -          <AuthLink className={h('nav-l')} href="/sign-in">
@@ -10076,28 +10181,30 @@
              <span>
 -              <span className={h('hide-s')}>Get your </span>24/7 AI team
 -            </span>
-+              <span className={h('hide-s')}>{"来啊 "}</span>{"24/7大赦国际小组"}</span>
++              <span className={h('hide-s')}>{"了解 "}</span>{"Brigade Cloud"}</span>
            </a>
          </nav>
        </div>
-@@ -59,29 +52,21 @@
+@@ -58,30 +51,22 @@
+           <span className={h('hl')} style={{ animationDelay: '0ms' }}>
              {/* Pebbles fall onto the words as the page opens, and dance on them. */}
              <span className={c('dance-word')}>
-               <Dancers word="AI teammates" />
+-              <Dancers word="AI teammates" />
 -            </span>{' '}
 -            that
 -          </span>{' '}
 -          <span className={h('hl')} style={{ animationDelay: '90ms' }}>
 -            run your whole company.
 -          </span>
-+            </span>{' '}{"那个"}</span>{' '}
-+          <span className={h('hl')} style={{ animationDelay: '90ms' }}>{"经营你的整个公司。"}</span>
++              <Dancers word="DD Bot" />
++            </span></span>{' '}
++          <span className={h('hl')} style={{ animationDelay: '90ms' }}>{"有事滴一下。"}</span>
          </h1>
          <p className={h('hero-sub')} style={{ animationDelay: '180ms' }}>
            {/* One sentence a line. */}
 -          <span className={h('sub-l')}>
 -            They code, support, market and sell, on the{' '}
-+          <span className={h('sub-l')}>{"他们代码、支持、市场和销售,在"}{' '}
++          <span className={h('sub-l')}>{"让队友通过"}{' '}
              <span className={h('chip')}>
                <HarnessLogo harness="claude_code" className={h('chip-i')} />
                Claude
@@ -10111,14 +10218,17 @@
 -            plan you already pay for.
 -          </span>{' '}
 -          <span className={h('sub-l')}>Every decision that needs you lands in one list.</span>
-+            </span>{' '}{"计划你已经付出了代价。"}</span>{' '}
-+          <span className={h('sub-l')}>{"每一个需要你的决定 都列在一个清单里"}</span>
++            </span>{' '}{"处理任务。"}</span>{' '}
++          <span className={h('sub-l')}>{"你可以单独聊，也可以拉群分工。"}</span>
          </p>
          <HeroActions style={{ animationDelay: '260ms' }} />
        </div>
-@@ -108,7 +93,7 @@
+@@ -106,9 +91,9 @@
+   return (
+     <div className={className ? `${h('hero-cta')} ${className}` : h('hero-cta')} style={style}>
        <DownloadButton menuUp={menuUp} />
-       <a className={h('btn grey lg star')} href={REPO_URL}>
+-      <a className={h('btn grey lg star')} href={REPO_URL}>
++      <a className={h('btn grey lg star')} href="https://github.com/ZDDDDD5/brigade">
          <Icon name="star" />
 -        <span>Star on GitHub</span>
 +        <span>{"开动GitHub"}</span>

@@ -1,3 +1,7 @@
+# DD Bot
+
+**有事滴一下。** 基于 [Brigade](https://github.com/gmpetrov/brigade) 的个人 AI 队友工作台，支持本机桌面登录、单聊和固定群分工。[Mac 桌面版安装与更新说明](docs/zh-cn-workbench.md)
+
 <p align="center">
   <a href="https://www.brigade.lol">
     <img src="apps/web/app/opengraph-image.png" alt="Brigade: AI teammates that run your whole company" width="720" />

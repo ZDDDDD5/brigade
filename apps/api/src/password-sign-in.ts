@@ -2,6 +2,7 @@
 // in production (sign-up with a password is off there, config.ts), so only accounts given a
 // password by hand have one, such as the test account Google's app reviewers sign in with.
 // The sign-in page asks before it shows the password field.
+import { env } from './config.js'
 import type { BetterAuthPlugin } from 'better-auth'
 import { createAuthEndpoint } from 'better-auth/api'
 import * as z from 'zod'
@@ -10,6 +11,14 @@ export const passwordSignIn = () =>
   ({
     id: 'password-sign-in',
     endpoints: {
+      localPasswordMode: createAuthEndpoint('/local-password-mode', { method: 'GET' }, async (c) =>
+        c.json({
+          enabled:
+            env.PASSWORD_SIGN_IN &&
+            !env.TURNSTILE_SECRET_KEY &&
+            ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(env.API_URL).hostname),
+        }),
+      ),
       passwordSignIn: createAuthEndpoint(
         '/password-sign-in',
         { method: 'GET', query: z.object({ email: z.string().max(320) }) },
