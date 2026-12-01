@@ -42,6 +42,7 @@ import { cleanRemoved, fenceRemoved } from './harness/antigravity.js'
 import { Attachments } from './attachments.js'
 import { SpecParts } from './spec-parts.js'
 import { Connection } from './connection.js'
+import { privateCodexHome } from './local-codex-home.js'
 import { describeProject } from './describe.js'
 import { codeFiles } from './code-files.js'
 import { measureGoal } from './goal-measure.js'
@@ -169,6 +170,16 @@ async function start() {
   if (other) {
     console.error(`A runner is already running from ${HOME} (pid ${other}). Stop it first.`)
     process.exit(ALREADY_RUNNING_EXIT_CODE)
+  }
+  if (
+    !CLOUD &&
+    process.platform === 'darwin' &&
+    ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(config.apiUrl).hostname)
+  ) {
+    // Applies to main chats and auxiliary runs. Vendor accounts linked separately can
+    // still override CODEX_HOME; their SQLite stores should follow their own homes.
+    process.env.CODEX_HOME = await privateCodexHome(HOME)
+    delete process.env.CODEX_SQLITE_HOME
   }
   // The installer moves an installed runner onto it at its next update; one run from source does not.
   if (!nodeAtLeast(process.version))
