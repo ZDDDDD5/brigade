@@ -57,7 +57,7 @@ const ABOUT = {
   mac: MEMBER_LINUX
     ? "On the person's own Linux computer (this computer), through Brigade.app: while you act, a pill on " +
       'their screen shows your name with a Stop button. Shortcuts use ctrl where a Mac uses cmd.'
-    : "On the person's own Mac (this computer), through Brigade Computer Use: while you act, a pill on " +
+    : "On the person's own Mac (this computer), through the Mac computer-use helper: while you act, a pill on " +
       'their screen shows your name with a Stop button.',
   windows:
     "On the person's own Windows PC (this computer), in their session: you use their apps as they " +
@@ -980,7 +980,7 @@ const NOT_THERE_YET = new Set(['APP_NOT_FOUND', 'WINDOW_NOT_FOUND'])
 /** Roles of an element that takes typed text. */
 const TEXT_ROLES = new Set(['textfield', 'textarea', 'searchfield', 'combobox', 'securetextfield'])
 
-/** How long one agent-desktop command may run through Brigade Computer Use, in seconds. */
+/** How long one agent-desktop command may run through the Mac computer-use helper, in seconds. */
 const MAC_TIMEOUT = 90
 
 /**
@@ -1042,8 +1042,8 @@ export function macDesktopExec(
       } catch (error) {
         if (error instanceof ComputerUseError && error.code === 'unknown_method')
           throw new Error(
-            `The Brigade Computer Use on this ${MEMBER_LINUX ? 'computer' : 'Mac'} is too old for this: ask the person to update ` +
-              'Brigade.app (Check for Updates… in its menu), or use computer_screenshot and computer_click.',
+            `The computer-use helper on this ${MEMBER_LINUX ? 'computer' : 'Mac'} is too old for this: ask the person to update ` +
+              'the desktop installation, or use computer_screenshot and computer_click.',
           )
         throw error
       } finally {

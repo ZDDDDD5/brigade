@@ -36,6 +36,11 @@ const server = http.createServer((req, res) => {
     res.end()
     return
   }
+  if ((req.method === 'GET' || req.method === 'HEAD') && req.url.split('?', 1)[0] === '/') {
+    res.writeHead(302, { Location: '/app' })
+    res.end()
+    return
+  }
   if (req.url === '/ddbot-local/computer') {
     void pairing.handle(req, res)
     return
@@ -55,7 +60,7 @@ const server = http.createServer((req, res) => {
   )
   target.on('error', () => {
     if (!res.headersSent) res.writeHead(502)
-    res.end('Brigade service is starting')
+    res.end('DD Bot 正在启动')
   })
   req.pipe(target)
 })

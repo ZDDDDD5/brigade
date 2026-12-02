@@ -334,7 +334,7 @@ export async function workspaceItems(scope: Scope, members: Recipient[], now: Da
         needs: true,
         title: t.session
           ? `${t.session.teammate.name} ${ASKS[t.type] ?? 'needs you'}`
-          : 'Brigade needs you',
+          : 'DD Bot 有事项需要你处理',
         body: t.title,
         url: t.session
           ? threadUrl(workspaceId, t.session.id)
@@ -769,7 +769,7 @@ export async function sendTest(userId: string) {
   const keys = vapid()
   const message = {
     title: 'Notifications are on',
-    body: 'Brigade will tell you here when something needs you.',
+    body: 'DD Bot 会在需要你处理任务时通知你。',
     url: '/app',
     tag: 'brigade-test',
     close: [],
@@ -777,10 +777,10 @@ export async function sendTest(userId: string) {
   const devices = keys ? await prisma.pushDevice.findMany({ where: { userId } }) : []
   const apps = await prisma.desktopDevice.count({ where: { userId } })
   if (!keys && !apps)
-    return { devices: 0, sent: 0, errors: ['Notifications are not set up on this Brigade'] }
+    return { devices: 0, sent: 0, errors: ['Notifications are not set up on this DD Bot server'] }
   let sent = await queueDesktop(userId, message)
   const errors: string[] = []
-  if (sent < apps) errors.push('Brigade.app isn’t running on one of your computers')
+  if (sent < apps) errors.push('The desktop app isn’t running on one of your computers')
   for (const device of devices) {
     const result = await sendPush(
       keys!,

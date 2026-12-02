@@ -12,11 +12,11 @@ export const CODE_MINUTES = 10
 
 export function signInCodeMail(email: string, code: string) {
   return {
-    from: `Brigade <${addressOf('noreply')}>`,
+    from: `DD Bot <${addressOf('noreply')}>`,
     to: [email],
-    subject: `${code} is your Brigade code`,
+    subject: `${code} is your DD Bot code`,
     text: [
-      `Your code to sign in to Brigade: ${code}`,
+      `Your code to sign in to DD Bot: ${code}`,
       '',
       `It works for ${CODE_MINUTES} minutes, once. If you didn't ask for it, ignore this email: nobody can sign in without the code.`,
     ].join('\n'),

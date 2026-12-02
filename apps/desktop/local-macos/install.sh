@@ -23,10 +23,11 @@ mkdir -p "$app/MacOS" "$app/Resources"
 export MACOSX_DEPLOYMENT_TARGET=13.0
 xcrun swiftc -swift-version 5 -O "$here/DDBot.swift" -o "$app/MacOS/DDBot"
 cp "$root/apps/desktop/assets/icon.icns" "$app/Resources/AppIcon.icns"
+cp "$root/LICENSE" "$app/Resources/LICENSE"
 if [[ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ]]; then
   helper="$("$root/apps/computer-use-macos/scripts/build.sh" --native)"
   mkdir -p "$app/Helpers"
-  ditto "$helper" "$app/Helpers/Brigade Computer Use.app"
+  ditto "$helper" "$app/Helpers/DD Bot Computer Use.app"
 fi
 info="$app/Info.plist"
 plutil -create xml1 "$info"

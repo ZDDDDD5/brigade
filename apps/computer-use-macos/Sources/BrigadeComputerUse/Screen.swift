@@ -7,6 +7,7 @@ import ScreenCaptureKit
 import UniformTypeIdentifiers
 
 enum Permissions {
+  static var appName: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Brigade Computer Use" }
   static var screenRecording: Bool { CGPreflightScreenCaptureAccess() }
   static var accessibility: Bool { AXIsProcessTrusted() }
 
@@ -35,7 +36,7 @@ enum Permissions {
     }
     throw HelperError(
       "permission_missing",
-      "Screen Recording is off for Brigade Computer Use. Ask the person to turn it on in System Settings → Privacy & Security → Screen Recording, then try again: the app restarts by itself to pick it up."
+      "Screen Recording is off for \(appName). Ask the person to turn it on in System Settings → Privacy & Security → Screen Recording, then try again: the app restarts by itself to pick it up."
     )
   }
 
@@ -48,7 +49,7 @@ enum Permissions {
     }
     throw HelperError(
       "permission_missing",
-      "Accessibility is off for Brigade Computer Use. Ask the person to turn it on in System Settings → Privacy & Security → Accessibility, then try again."
+      "Accessibility is off for \(appName). Ask the person to turn it on in System Settings → Privacy & Security → Accessibility, then try again."
     )
   }
 }

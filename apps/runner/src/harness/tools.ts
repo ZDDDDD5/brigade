@@ -3878,7 +3878,7 @@ const ABOUT_WINDOWS =
   "the pointer are the person's own: act when they are not using the PC, or ask first."
 
 const ABOUT_MAC =
-  "On the person's own Mac (this computer), through Brigade Computer Use. Coordinates are screen points " +
+  "On the person's own Mac (this computer), through the Mac computer-use helper. Coordinates are screen points " +
   'with the top-left of the main display at 0,0: the same units as computer_screenshot and computer_ui_tree. ' +
   'While you act, a pill on their screen shows your name with a Stop button.'
 
@@ -4167,7 +4167,7 @@ export function computerUseTools(
               to: app,
               ...(brought ? { broughtToFront: true } : {}),
               ...(await target.press(app, input.key, abortSignal)),
-              note: "Sent to the app's process: its Open and Save panels don't get keys this way until Brigade.app is updated (Check for Updates…).",
+              note: "Sent to the app's process: its Open and Save panels don't get keys this way until the computer-use helper is updated.",
             }
           }, abortSignal)
         }
@@ -4233,7 +4233,7 @@ export function computerUseTools(
           'your shell. While it runs, the pill shows your name with Stop; whatever it leaves running in its ' +
           'process group is stopped when it ends. Returns its output (stdout and stderr, the last ' +
           `${COMMAND_OUTPUT_MAX / 1000} KB) and exit code. On the person's own Linux computer (this computer).`
-        : 'Run a shell command (zsh) through Brigade Computer Use, so that it gets the helper’s Accessibility and ' +
+        : 'Run a shell command (zsh) through the Mac computer-use helper, so that it gets the helper’s Accessibility and ' +
           'Screen Recording: for a command that clicks, types in, reads or records other apps, such as ' +
           'agent-desktop (for what computer_snapshot and computer_act do not cover: its batch, wait or find), ' +
           'osascript with System Events or a screen recorder. Commands in your own shell have ' +
@@ -4282,8 +4282,8 @@ export function computerUseTools(
         } catch (error) {
           if (error instanceof ComputerUseError && error.code === 'unknown_method')
             throw new Error(
-              `The Brigade Computer Use on this ${here} is too old to run commands: ask the person to update ` +
-                'Brigade.app (Check for Updates… in its menu), then try again.',
+              `The computer-use helper on this ${here} is too old to run commands: ask the person to update ` +
+                'the desktop installation on that machine, then try again.',
             )
           throw error
         } finally {

@@ -13,6 +13,7 @@ if [ "$(uname)" != Darwin ]; then
   exit 0
 fi
 NAME="Brigade Computer Use"
+if [ "${1:-}" = --native ]; then NAME="DD Bot Computer Use"; fi
 APP="build/$NAME.app"
 build=(swift build -c release)
 if [ "${1:-}" != --native ]; then
@@ -23,6 +24,13 @@ BIN="$("${build[@]}" --show-bin-path)/BrigadeComputerUse"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+if [ "${1:-}" = --native ]; then
+  plist="$APP/Contents/Info.plist"
+  plutil -replace CFBundleDisplayName -string "$NAME" "$plist"
+  plutil -replace CFBundleName -string "$NAME" "$plist"
+  plutil -replace NSAccessibilityUsageDescription -string "DD Bot 需要辅助功能来读取界面、点击和输入。" "$plist"
+  plutil -replace NSScreenCaptureUsageDescription -string "你让队友查看屏幕时，DD Bot 需要屏幕录制权限。" "$plist"
+fi
 cp "$BIN" "$APP/Contents/MacOS/brigade-computer-use"
 IDENTITY="${BRIGADE_SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null |
   sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)}"

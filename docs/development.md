@@ -1,6 +1,6 @@
 # Development
 
-The [README](../README.md#run-it-locally) has the short version. This page has the details: running threads on your
+The [README](../README.md#构建和维护) has the short version. This page has the details: running threads on your
 machine, Brigade.app and computer use on macOS and Linux, and the dashboard's theme.
 
 ## Set up

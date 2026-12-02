@@ -56,11 +56,11 @@ test('a child thread decides as its project says, handles its review itself and 
   const parent = { id: 'p', title: 'Parent' }
   const child = text(spec({ project: project('teammate'), parent }))
   assert.match(child, /You decide whether a pull request you open gets a review/)
-  assert.match(child, /Brigade starts it in a child thread of this one/)
+  assert.match(child, /DD Bot starts it in a child thread of this one/)
   assert.match(child, /While its review runs, do not call `report`/)
   assert.match(child, /Report once the review approves, or once you stopped it/)
   assert.match(child, /Stop when it goes in circles .* and report where it stands/)
-  assert.match(child, /the one thread Brigade starts under this one/)
+  assert.match(child, /the one thread DD Bot starts under this one/)
   assert.doesNotMatch(child, /starts no review|A child thread of yours handles/)
   // Where reviews are manual, it tells its parent there is none.
   const manual = text(spec({ project: project('manual'), parent }))
@@ -73,7 +73,7 @@ test('a child thread decides as its project says, handles its review itself and 
   // A child without a repository hears nothing of reviews.
   assert.doesNotMatch(
     text(spec({ parent, git: undefined })),
-    /request_review|the one thread Brigade starts under this one|While its review runs/,
+    /request_review|the one thread DD Bot starts under this one|While its review runs/,
   )
 })
 

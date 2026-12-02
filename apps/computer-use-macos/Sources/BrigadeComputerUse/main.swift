@@ -28,7 +28,7 @@ final class Sessions {
     guard let id = session?["id"] as? String, !id.isEmpty else {
       throw HelperError("invalid_request", "session.id is required")
     }
-    let label = (session?["label"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "A Brigade teammate"
+    let label = (session?["label"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "AI 队友"
     if stopped.contains(id) {
       throw HelperError(
         "stopped",

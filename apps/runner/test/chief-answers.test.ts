@@ -53,7 +53,7 @@ test('off, the instructions are as before; with the pass on, teammates learn wha
     /Each morning, Chief, this workspace's chief of staff, goes through what waits on the person/,
   )
   assert.match(on, /"Chief answered for you:"/)
-  assert.match(on, /It is not the person\. Anything that leaves Brigade/)
+  assert.match(on, /It is not the person\. Anything that leaves DD Bot/)
   assert.match(on, /marked Chief's answer as wrong, stop what you started on it/)
   // Everything else is as it was.
   assert.equal(
@@ -74,7 +74,7 @@ test('a teammate reads the rules of the person it works for, and asks only the r
     /## Ada's rules\n\nAda wrote these rules for the work teammates do for them:\n\n> - Admin work: go ahead on next steps\n> - Visual: ask me/,
   )
   assert.match(text, /Decide yourself what they settle instead of asking, and say so in a line/)
-  assert.match(text, /They are not Ada's approval for what leaves Brigade/)
+  assert.match(text, /They are not Ada's approval for what leaves DD Bot/)
   // Everything else is as it was.
   assert.equal(text.replace(/\n\n## Ada's rules[\s\S]*?as it does without rules\./, ''), before)
 })
@@ -176,14 +176,14 @@ test('a pass that only recommends is told so, answers nothing, and has its repor
   })
 })
 
-test('Chief and every other teammate check Brigade’s docs and code for questions about Brigade', () => {
+test('Chief and teammates use the DD Bot fork as the source for product questions', () => {
   for (const text of [write(spec({}, 'chief')), write(spec())]) {
-    assert.match(text, /## Questions about Brigade itself/)
-    assert.match(text, /You run inside Brigade \(https:\/\/www\.brigade\.lol\)/)
-    assert.match(text, /its docs at https:\/\/www\.brigade\.lol\/docs/)
+    assert.match(text, /## Questions about DD Bot itself/)
+    assert.match(text, /You run inside DD Bot/)
+    assert.match(text, /docs\/zh-cn-workbench\.md at https:\/\/github\.com\/ZDDDDD5\/brigade/)
     assert.match(
       text,
-      /the code and the `docs\/` folder of the gmpetrov\/brigade repository are the truth/,
+      /check the running revision of ZDDDDD5\/brigade/,
     )
   }
 })

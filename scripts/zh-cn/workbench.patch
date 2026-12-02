@@ -136,7 +136,7 @@
 -                  Finish in your browser: Brigade.app signs in once you choose Open Brigade.app
 -                  there.
 -                </p>
-+                <p className="text-sm text-muted-foreground">{"在浏览器中完成 :Brigade一旦您选择打开, 应用标志即生效Brigade..应用在那里。"}</p>
++                <p className="text-sm text-muted-foreground">{"请在浏览器中完成登录，再返回桌面应用。"}</p>
                )}
                {error && <p className="text-sm text-destructive-text">{error}</p>}
                {guest && (linked || linking) && (
@@ -274,7 +274,7 @@
      })
      if (error || !data) {
 -      setError(error?.message ?? 'Could not sign Brigade.app in. Try again from the app.')
-+      setError(error?.message ?? "无法签名Brigade应用进来,再从应用中试一次")
++      setError(error?.message ?? "登录失败，请从桌面应用重试。")
        return setState('idle')
      }
      location.href = `brigade://sign-in?${new URLSearchParams({ code: data.code })}`
@@ -283,13 +283,13 @@
            <BrigadeMark className="size-14" />
            <div className="flex flex-col gap-1.5">
 -            <h1 className="text-3xl font-extrabold tracking-tight">Sign in to Brigade.app</h1>
-+            <h1 className="text-3xl font-extrabold tracking-tight">{"签名到Brigade应用"}</h1>
++            <h1 className="text-3xl font-extrabold tracking-tight">{"登录 DD Bot 桌面应用"}</h1>
              <p className="text-sm text-muted-foreground">
                {state === 'sent'
 -                ? 'You can go back to Brigade.app and close this tab.'
 -                : `As ${me.user.email}`}
-+                ? "你可以回去了 回到我身边Brigade应用和关闭此标签。"
-+                : `作为${me.user.email}`}
++                ? "请返回桌面应用。现在可以关闭此标签页。"
++                : `当前账号：${me.user.email}`}
              </p>
            </div>
          </div>
@@ -298,13 +298,13 @@
              {challenge ? (
                <Button size="lg" className="w-full" disabled={state === 'busy'} onClick={open}>
 -                {state === 'sent' ? 'Open Brigade.app again' : 'Open Brigade.app'}
-+                {state === 'sent' ? "打开Brigade. 重新应用" : "打开Brigade应用"}
++                {state === 'sent' ? "重新打开 DD Bot" : "打开 DD Bot 应用"}
                </Button>
              ) : (
 -              <p className="text-sm text-muted-foreground">
 -                This link is incomplete. In Brigade.app, choose Sign in with your browser again.
 -              </p>
-+              <p className="text-sm text-muted-foreground">{"此链接不完整。 inBrigadeapp,选择再次与您的浏览器签名 。"}</p>
++              <p className="text-sm text-muted-foreground">{"此链接不完整。 in桌面应用,选择再次与您的浏览器签名 。"}</p>
              )}
              {error && <p className="text-sm text-destructive-text">{error}</p>}
            </CardContent>
@@ -1398,7 +1398,7 @@
                {t?.author
 -                ? `It reviews in a sub-thread of the thread that opened it, from a brief of Brigade's, and posts its verdict on GitHub. ${t.author.name} fixes what it finds.`
 -                : 'It reviews in a thread of its own and posts its verdict on GitHub.'}
-+                ? `它通过线条的子线段来回顾打开它的线条,从一个简短的Brigade并公布其判决于GitHub.${t.author.name}修复它找到的东西。`
++                ? `它通过线条的子线段来回顾打开它的线条,从一个简短的 DD Bot 并公布其判决于GitHub.${t.author.name}修复它找到的东西。`
 +                : "它从自己的角度来审查,并将判决公布在以下几方面:GitHub."}
              </p>
            </div>
@@ -1623,9 +1623,12 @@
              {String(d.connection)}: {String(d.target)}{' '}
              <StatusBadge
                status={e.type}
-@@ -111,8 +111,7 @@
+@@ -109,20 +109,18 @@
+       const [kind, state] = e.type.split('.')
+       return state === 'opened'
          ? {
-             actor: 'Brigade',
+-            actor: 'Brigade',
++            actor: 'DD Bot',
              what: (
 -              <>
 -                Opened {kind === 'approval' ? 'an' : 'a'} {ticketKind[kind ?? ''] ?? kind} ticket:{' '}
@@ -1633,8 +1636,10 @@
                  {String(d.title)}
                </>
              ),
-@@ -121,8 +120,7 @@
-             actor: who(d.memberId) ?? 'Brigade',
+           }
+         : {
+-            actor: who(d.memberId) ?? 'Brigade',
++            actor: who(d.memberId) ?? 'DD Bot',
              what: (
                <>
 -                {state === 'resolved' ? 'Resolved' : state === 'approved' ? 'Approved' : 'Denied'}{' '}
@@ -1643,6 +1648,39 @@
                </>
              ),
            }
+@@ -134,7 +132,7 @@
+           : /^(trigger|webhook):/.test(String(d.actorId))
+             ? 'Trigger'
+             : d.actorType === 'system'
+-              ? 'Brigade'
++              ? 'DD Bot'
+               : String(d.actorType)
+       const { actorType: _t, actorId: _a, ...rest } = d
+       return {
+@@ -148,20 +146,20 @@
+         const files = (d.attachments as { name: string }[] | undefined) ?? []
+         const attached = files.length ? `Attached: ${files.map((f) => f.name).join(', ')}` : ''
+         return {
+-          actor: who(d.memberId) ?? (t.origin === 'trigger' ? 'Trigger' : 'Brigade'),
++          actor: who(d.memberId) ?? (t.origin === 'trigger' ? 'Trigger' : 'DD Bot'),
+           what: clip(String(d.text || attached)),
+           detail: [d.text, attached].filter(Boolean).join('\n\n'),
+         }
+       }
+       case 'message.queued':
+         return {
+-          actor: who(d.memberId) ?? 'Brigade',
++          actor: who(d.memberId) ?? 'DD Bot',
+           what: `Queued${d.note ? ` (${String(d.note)})` : ''}: ${clip(String(d.text))}`,
+           detail: d.text,
+         }
+       case 'message.cancelled':
+         return {
+-          actor: d.reason ? 'Runner' : (who(d.memberId) ?? 'Brigade'),
++          actor: d.reason ? 'Runner' : (who(d.memberId) ?? 'DD Bot'),
+           what: d.reason
+             ? `Queued message not sent: ${String(d.reason)}`
+             : 'Cancelled a queued message',
 @@ -177,8 +175,7 @@
            return {
              actor: teammate,
@@ -1702,7 +1740,7 @@
              </>
            ),
            ...(d.prompt ? { detail: d.prompt } : {}),
-@@ -254,8 +247,7 @@
+@@ -254,14 +247,13 @@
          return {
            actor: who(d.memberId) ?? 'a member',
            what: (
@@ -1712,6 +1750,13 @@
              </>
            ),
          }
+       case 'account.switched':
+         return {
+-          actor: 'Brigade',
++          actor: 'DD Bot',
+           what: d.toAccountId
+             ? 'Switched to another account with usage left'
+             : 'Paused: every account is out of usage',
 @@ -315,7 +307,7 @@
          return d.source === 'reasoning'
            ? {
@@ -1780,7 +1825,7 @@
 +        <p className="text-sm text-muted-foreground">{"曾经使用、取消或过期。请问邀请您发送新邮件的人。"}</p>
          <Button asChild size="lg" className="w-full">
 -          <Link href="/app">Open Brigade</Link>
-+          <Link href="/app">{"打开Brigade"}</Link>
++          <Link href="/app">{"打开 DD Bot"}</Link>
          </Button>
        </>
      )
@@ -1809,7 +1854,7 @@
 +        <p className="text-sm text-muted-foreground">{"你已经是会员了。"}</p>
          <Button asChild size="lg" className="w-full">
 -          <Link href="/app">Open Brigade</Link>
-+          <Link href="/app">{"打开Brigade"}</Link>
++          <Link href="/app">{"打开 DD Bot"}</Link>
          </Button>
        </>
      )
@@ -1822,7 +1867,7 @@
 -        </p>
 -        <Button size="lg" className="w-full" disabled={busy} onClick={join}>
 -          Join {invitation.organization}
-+          {invitation.invitedBy}{" 邀请您加入 "}{invitation.organization}{" 打开Brigade作为"}{' '}
++          {invitation.invitedBy}{" 邀请您加入 "}{invitation.organization}{"，在 DD Bot 中的角色是"}{' '}
 +          {AS[invitation.role]}{".你会与团队分享它的对话,任务和文件."}</p>
 +        <Button size="lg" className="w-full" disabled={busy} onClick={join}>{"加入 "}{invitation.organization}
          </Button>
@@ -1842,12 +1887,14 @@
      )
 --- a/apps/web/app/layout.tsx
 +++ b/apps/web/app/layout.tsx
-@@ -9,10 +9,10 @@
+@@ -8,11 +8,11 @@
+
  export const metadata: Metadata = {
    // Makes the link preview's address (app/opengraph-image.png) absolute, as sites that read it need.
-   metadataBase: new URL('https://www.brigade.lol'),
+-  metadataBase: new URL('https://www.brigade.lol'),
 -  title: 'Brigade',
 -  description: 'The control plane for a business run with AI teammates.',
++  metadataBase: new URL(process.env.WEB_URL || 'http://127.0.0.1:3000'),
 +  title: 'DD Bot',
 +  description: '有事滴一下。',
    // Added to the Home Screen, it opens as an app: the only way an iPhone gets notifications.
@@ -2148,7 +2195,7 @@
        violet
 -      title="Brigade Cloud"
 -      meta="Your team's own computer, always on"
-+      title={"Brigade 云电脑"}
++      title={"云电脑"}
 +      meta={"团队专用的云电脑，可全天在线"}
        aside={aside}
      />
@@ -2240,9 +2287,9 @@
 -          label: 'Download Brigade for Linux (.deb)',
 -          meta: 'Uses the Claude or Codex login already on it. Your teammates work while it is on.',
 -          asks: 'Brigade asks before it installs anything.',
-+          label: "下载 Linux 版 Brigade（.deb）",
++          label: "下载 Linux 兼容客户端（.deb）",
 +          meta: '使用本机已登录的 Claude 或 Codex 账号，电脑开机时队友即可工作。',
-+          asks: 'Brigade 会在安装前征求你的同意。',
++          asks: '兼容客户端会在安装前征求你的同意。',
            terminal: true,
          }
        : device === 'mac'
@@ -2253,7 +2300,7 @@
 -            meta: 'Uses the Claude or Codex login already on it. Your teammates work while your Mac is awake.',
 -            asks: 'Brigade.app asks before it installs anything.',
 +            meta: '使用本机已登录的 Claude 或 Codex 账号。Mac 保持唤醒时，队友即可工作。',
-+            asks: 'Brigade 会在安装前征求你的同意。',
++            asks: '兼容客户端会在安装前征求你的同意。',
              terminal: true,
            }
          : device === 'windows' && windowsReady
@@ -2264,7 +2311,7 @@
 -              meta: 'You sign in to Claude or ChatGPT once it is linked. Your teammates work while your PC is on.',
 -              asks: 'Brigade asks before it installs anything, then sets itself up in a few minutes.',
 +              meta: '连接后登录 Claude 或 ChatGPT。电脑开机时，队友即可工作。',
-+              asks: 'Brigade 会在安装前征求你的同意，接下来需要几分钟完成设置。',
++              asks: '兼容客户端会在安装前征求你的同意，接下来需要几分钟完成设置。',
                terminal: false,
              }
            : null
@@ -2361,7 +2408,7 @@
                  <a href={app.url} onClick={() => void getLink()}>
                    {app.icon}
 -                  {app.label ?? `Download Brigade for ${app.os}`}
-+                  {app.label ?? `下载 ${app.os} 版 Brigade`}
++                  {app.label ?? `下载 ${app.os} 兼容客户端`}
                  </a>
                </Button>
                <DropdownMenu>
@@ -2377,7 +2424,7 @@
                  </DropdownMenuTrigger>
                  <DropdownMenuContent align="end" className="w-64">
 -                  <DropdownMenuLabel>Download Brigade.app</DropdownMenuLabel>
-+                  <DropdownMenuLabel>{"下载 Brigade 客户端"}</DropdownMenuLabel>
++                  <DropdownMenuLabel>{"下载兼容客户端"}</DropdownMenuLabel>
                    {downloads.map((d) => (
                      <DropdownMenuItem key={d.url} asChild>
                        <a href={d.url} onClick={() => void getLink()}>
@@ -2411,7 +2458,7 @@
                  </span>
                  <span className="flex flex-col gap-0.5">
 -                  <span className="text-muted-foreground">Download Brigade for {app.os}</span>
-+                  <span className="text-muted-foreground">下载 {app.os} 版 Brigade</span>
++                  <span className="text-muted-foreground">下载 {app.os} 兼容客户端</span>
                    <a
                      href={app.url}
                      className="text-xs text-muted-foreground underline underline-offset-4"
@@ -2427,7 +2474,7 @@
                  </span>
                  <span className="flex flex-col items-start gap-2">
 -                  <span className="font-semibold">Open it and link this workspace</span>
-+                  <span className="font-semibold">{"打开 Brigade，连接到这个工作区"}</span>
++                  <span className="font-semibold">{"打开兼容客户端，连接这个工作区"}</span>
                    <span className="text-xs text-muted-foreground">{app.asks}</span>
                    {!expired && (
                      <Button asChild>
@@ -2435,7 +2482,7 @@
 -                        <ExternalLink aria-hidden />
 -                        Open in Brigade
 -                      </a>
-+                        <ExternalLink aria-hidden />{"在 Brigade 中打开"}</a>
++                        <ExternalLink aria-hidden />{"在兼容客户端中打开"}</a>
                      </Button>
                    )}
                  </span>
@@ -2562,7 +2609,7 @@
 -                <p className="text-xs text-muted-foreground">
 -                  Your teammates keep working when your computer sleeps
 -                </p>
-+                <p className="text-sm font-semibold">{"Brigade 云电脑 · "}{PRICE}</p>
++                <p className="text-sm font-semibold">{"云电脑 · "}{PRICE}</p>
 +                <p className="text-xs text-muted-foreground">{"你的电脑休眠后，云端队友仍可继续工作"}</p>
                </div>
 -              <Button variant="outline" size="sm" disabled={busy} onClick={() => subscribe()}>
@@ -2828,7 +2875,7 @@
 -                Claude doesn&apos;t tell Brigade which account this is. Add its email to tell your
 -                accounts apart.
 -              </p>
-+              <p className="text-muted-foreground">{"克劳德没说Brigade此账户的账户。 添加其电子邮件以将您的账户分割开来 。"}</p>
++              <p className="text-muted-foreground">{"Claude 未提供这个账号的邮箱。填写邮箱，方便区分多个模型账号。"}</p>
                <Input
                  id={`email-${a.id}`}
                  type="email"
@@ -3292,11 +3339,13 @@
              </Button>
            </div>
          )}
-@@ -610,7 +588,7 @@
+@@ -609,8 +587,8 @@
+   async function remove() {
      const label = c.externalAccount ?? c.label
      const after =
-       c.kind === 'github' ? ' Brigade stays installed on GitHub until you uninstall it there.' : ''
+-      c.kind === 'github' ? ' Brigade stays installed on GitHub until you uninstall it there.' : ''
 -    if (!confirm(`Disconnect ${label}? Teammates lose access; the call log is kept.${after}`))
++      c.kind === 'github' ? ' DD Bot stays installed on GitHub until you uninstall it there.' : ''
 +    if (!confirm(`断开连接${label}队友失去访问权限;呼叫日志被保存.${after}`))
        return
      try {
@@ -3474,7 +3523,7 @@
 -        its own URL: every event posted to it starts a thread for a teammate. Nothing to sign in to,
 -        and teammates cannot call the app back through Brigade.
 -      </p>
-+      <p className="text-sm text-muted-foreground">{"对于您的应用程序和服务, 或任何没有 App 的工具。您添加的每个网页都获得自己的 URL:每一次发布到它的事件都会为队友启动一条对话 。 没有任何内容可以签名, 队友也不能通过此程序调回 。Brigade."}</p>
++      <p className="text-sm text-muted-foreground">{"为应用或服务创建 Webhook 地址。每次向该地址发送事件，都会为队友开启一段对话。"}</p>
        <div className="flex flex-col gap-2">
 -        <Label htmlFor="custom-label">App name</Label>
 +        <Label htmlFor="custom-label">{"应用名称"}</Label>
@@ -3510,7 +3559,7 @@
 -        Needs Google OAuth configured on this Brigade server (
 -        <span className="font-mono text-xs">GOOGLE_CLIENT_ID</span> and{' '}
 -        <span className="font-mono text-xs">GOOGLE_CLIENT_SECRET</span>).
-+      <p className="text-sm text-muted-foreground">{"需要 Google 软件OAuth配置于此选项Brigade服务器"}<span className="font-mono text-xs">{"谷歌( CLIENT) ID"}</span>{" 和"}{' '}
++      <p className="text-sm text-muted-foreground">{"需要 Google 软件OAuth配置于此选项 DD Bot 服务器"}<span className="font-mono text-xs">{"谷歌( CLIENT) ID"}</span>{" 和"}{' '}
 +        <span className="font-mono text-xs">{"谷歌_连线_视频"}</span>).
        </p>
      )
@@ -3519,7 +3568,7 @@
 -      <p className="text-sm text-muted-foreground">
 -        Needs Brigade&apos;s Meta app configured on this Brigade server (
 -        <span className="font-mono text-xs">META_APP_ID</span> and{' '}
-+      <p className="text-sm text-muted-foreground">{"需求Brigade配置于此的 Meta 应用程序Brigade服务器"}<span className="font-mono text-xs">META_APP_ID</span>{" 和"}{' '}
++      <p className="text-sm text-muted-foreground">{"需求 DD Bot 配置于此的 Meta 应用程序 DD Bot 服务器"}<span className="font-mono text-xs">META_APP_ID</span>{" 和"}{' '}
          <span className="font-mono text-xs">META_APP_SECRET</span>).
        </p>
      )
@@ -3531,7 +3580,7 @@
 -        Needs Brigade&apos;s Google client for agents configured on this Brigade server (
 -        <span className="font-mono text-xs">GOOGLE_MCP_CLIENT_ID</span> and{' '}
 -        <span className="font-mono text-xs">GOOGLE_MCP_CLIENT_SECRET</span>).
-+      <p className="text-sm text-muted-foreground">{"需求Brigade配置在此上的代理的 Google 客户端Brigade服务器"}<span className="font-mono text-xs">{"GOGLE_MCP_CLIENT_ID (英语)."}</span>{" 和"}{' '}
++      <p className="text-sm text-muted-foreground">{"需求 DD Bot 配置在此上的代理的 Google 客户端 DD Bot 服务器"}<span className="font-mono text-xs">{"GOGLE_MCP_CLIENT_ID (英语)."}</span>{" 和"}{' '}
 +        <span className="font-mono text-xs">{"GOGLE_MCP_CLIENT_SECRET (英语)."}</span>).
        </p>
      )
@@ -3540,7 +3589,7 @@
 -      <p className="text-sm text-muted-foreground">
 -        Needs Brigade&apos;s GitHub App configured on this Brigade server (
 -        <span className="font-mono text-xs">GITHUB_APP_*</span>).
-+      <p className="text-sm text-muted-foreground">{"需求Brigade- 说吧GitHub应用程序配置于此Brigade服务器"}<span className="font-mono text-xs">{"吉他-APP ⁇"}</span>).
++      <p className="text-sm text-muted-foreground">{"需求Brigade- 说吧GitHub应用程序配置于此 DD Bot 服务器"}<span className="font-mono text-xs">{"吉他-APP ⁇"}</span>).
        </p>
      )
    return null
@@ -3579,6 +3628,19 @@
            ))}
 --- a/apps/web/components/appearance-settings.tsx
 +++ b/apps/web/components/appearance-settings.tsx
+@@ -121,10 +121,10 @@
+       try {
+         parsed = ThemeExport.safeParse(JSON.parse(await file.text()))
+       } catch {
+-        throw new Error('That file is not a Brigade theme.')
++        throw new Error('请选择有效的主题文件。')
+       }
+       if (!parsed.success)
+-        throw new Error('That file is not a Brigade theme, or not one this Brigade reads.')
++        throw new Error('此主题文件无效或版本不受支持。')
+       const uploads: Record<string, string> = {}
+       for (const [name, dataUrl] of Object.entries(parsed.data.files ?? {})) {
+         const upload = await uploadFile('theme_file', blobOfDataUrl(dataUrl), { name })
 @@ -144,16 +144,16 @@
    const saved = new Set(themes.map((theme) => theme.id))
    const suggestions = SUGGESTED_THEMES.filter((suggested) => !saved.has(suggested.id))
@@ -3594,9 +3656,10 @@
          </div>
          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
            <ThemeTile
-             name="Brigade"
+-            name="Brigade"
 -            title="Brigade’s own look, light or dark as you pick in your menu"
-+            title={"Brigade自己在菜单中选择的浅色或暗色"}
++            name="DD Bot"
++            title={"DD Bot 默认外观，可切换浅色或深色"}
              swatch={OWN_LOOK}
              worn={!!data && !data.active}
              busy={busy === 'wear:null'}
@@ -3629,7 +3692,7 @@
                type="button"
                disabled={!!busy}
 -              title="A .brigade-theme.json someone exported. Checked like a teammate’s: it loads nothing from the internet."
-+              title={"一个.brigade-them.json有人出口。检查后发现他像队友一样:它从互联网上装不载东西。"}
++              title={"选择导出的 .brigade-theme.json 主题文件。"}
                onClick={() => importer.current?.click()}
                className="flex size-full min-h-24 flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-60"
              >
@@ -3661,7 +3724,7 @@
 -        </p>
 -        {safe && <p>This tab keeps Brigade’s own look (safe look).</p>}
 +        <p>{"只有窗户变了 "}{THEME_RESET_SHORTCUT}{" 关掉主题,然后呢?"}{SAFE_LOOK_PARAM}{' '}{"在地址中打开一个不带标签的标签。"}</p>
-+        {safe && <p>{"此标签保存Brigade自己的样子(安全的外观)."}</p>}
++        {safe && <p>{"当前标签页使用 DD Bot 默认外观。"}</p>}
        </div>
        {error && <p className="px-5 py-3 text-xs text-destructive-text">{error}</p>}
      </SettingsGroup>
@@ -4319,7 +4382,7 @@
        raw: event.payload,
      }
 -  return { icon: Info, label: 'From Brigade', body: forPeople(text) }
-+  return { icon: Info, label: "从Brigade", body: forPeople(text) }
++  return { icon: Info, label: "从 DD Bot", body: forPeople(text) }
  }
  
  /**
@@ -4378,7 +4441,7 @@
 -        This page is Brigade.app&apos;s new thread window. On your Mac, press ⌘⇧1 to write to a
 -        teammate, or ⌘⇧2 to send them a screenshot (unless changed in Brigade&apos;s menu).
 -      </p>
-+      <p className="m-auto max-w-sm p-6 text-center text-sm text-muted-foreground">{"此页面为Brigadeapp的新对话窗口。在您的 Mac 上,按#% 1 写给队友, 或#% 2 给他们发送截图(除非更改到Brigade菜单)."}</p>
++      <p className="m-auto max-w-sm p-6 text-center text-sm text-muted-foreground">{"此页面为桌面应用的新对话窗口。在您的 Mac 上,按#% 1 写给队友, 或#% 2 给他们发送截图(除非更改到 DD Bot 菜单)."}</p>
      )
    if (!teammate) return null
  
@@ -4643,7 +4706,7 @@
 -          <p className="px-2 py-1 text-muted-foreground">
 -            Update Brigade on this computer to see the changes.
 -          </p>
-+          <p className="px-2 py-1 text-muted-foreground">{"更新Brigade用于查看变化。"}</p>
++          <p className="px-2 py-1 text-muted-foreground">{"更新 DD Bot 用于查看变化。"}</p>
          ) : !data ? (
            <p className={cn('px-2 py-1', error ? 'text-destructive-text' : 'text-muted-foreground')}>
 -            {error ?? 'Looking…'}
@@ -5556,7 +5619,16 @@
            <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
 --- a/apps/web/components/connect-github.tsx
 +++ b/apps/web/components/connect-github.tsx
-@@ -49,7 +49,7 @@
+@@ -42,14 +42,14 @@
+     state === 'needs_reauth'
+       ? 'The GitHub connection stopped working: the app was uninstalled or lost access. Reconnect it to see pull requests again.'
+       : state === 'unavailable'
+-        ? "GitHub needs Brigade's GitHub App configured on this Brigade server (GITHUB_APP_*)."
+-        : "Install Brigade's GitHub App on your account or organization and pick the repositories teammates may work on. Then give teammates access to it on the Apps page."
++        ? "GitHub needs DD Bot's GitHub App configured on this DD Bot server (GITHUB_APP_*)."
++        : "Install DD Bot's GitHub App on your account or organization and pick the repositories teammates may work on. Then give teammates access to it on the Apps page."
+   return (
+     <Card className="flex-row flex-wrap items-center gap-4 px-5 py-4">
        <ProviderTile kind="github" />
        <div className="flex min-w-0 flex-1 basis-60 flex-col gap-0.5">
          <span className="font-semibold">
@@ -5588,6 +5660,26 @@
    )
 --- a/apps/web/components/connection-triggers.tsx
 +++ b/apps/web/components/connection-triggers.tsx
+@@ -18,14 +18,14 @@
+
+ /** How each vendor's events reach Brigade, as the panel says it. */
+ function deliveryNote(kind: Connection['kind'], mode: 'push' | 'poll') {
+-  if (kind === 'stripe') return 'Stripe sends these events to Brigade as they happen.'
+-  if (kind === 'github') return "GitHub sends these events through Brigade's GitHub App."
++  if (kind === 'stripe') return 'Stripe sends these events to DD Bot as they happen.'
++  if (kind === 'github') return "GitHub sends these events through DD Bot's GitHub App."
+   if (kind === 'google_calendar')
+-    return 'Google Calendar tells Brigade about changes as they happen.'
++    return 'Google Calendar tells DD Bot about changes as they happen.'
+   if (kind === 'gmail')
+     return mode === 'push'
+-      ? 'Gmail tells Brigade about new mail as it arrives.'
+-      : 'Brigade checks the inbox every minute: Gmail push (Pub/Sub) is not configured on this server.'
++      ? 'Gmail tells DD Bot about new mail as it arrives.'
++      : 'DD Bot checks the inbox every minute: Gmail push (Pub/Sub) is not configured on this server.'
+   return null
+ }
+
 @@ -120,8 +120,8 @@
      if (
        !confirm(
@@ -5747,7 +5839,7 @@
                    <SelectContent>
 -                    <SelectItem value="hmac">A signing secret Brigade generates</SelectItem>
 -                    <SelectItem value="none">Nothing (the URL alone)</SelectItem>
-+                    <SelectItem value="hmac">{"一个签名秘密Brigade生成"}</SelectItem>
++                    <SelectItem value="hmac">{"由 DD Bot 生成签名密钥"}</SelectItem>
 +                    <SelectItem value="none">{"无( 仅是 URL)"}</SelectItem>
                    </SelectContent>
                  </Select>
@@ -6008,7 +6100,7 @@
 -            This cannot be undone. A workspace with Brigade Cloud must cancel it in Billing first,
 -            and can be deleted once the plan has ended.
 -          </p>
-+          <p className="text-sm text-muted-foreground">{"无法撤销。 工作区Brigade云在比林语中必须先取消,计划结束后可以删除."}</p>
++          <p className="text-sm text-muted-foreground">{"无法撤销。 工作区 DD Bot 云在比林语中必须先取消,计划结束后可以删除."}</p>
            <div className="flex flex-col gap-1.5">
              <Label htmlFor="delete-confirm">{label}</Label>
              <Input
@@ -6435,10 +6527,11 @@
                          </span>
                        </DropdownMenuItem>
                        <DropdownMenuItem asChild>
-                         <a href="https://www.brigade.lol/docs" target="_blank" rel="noreferrer">
+-                        <a href="https://www.brigade.lol/docs" target="_blank" rel="noreferrer">
 -                          <BookOpen /> Documentation
 -                          <ArrowUpRight className="text-muted-foreground ml-auto" />
-+                          <BookOpen />{" 使用文档"}<ArrowUpRight className="text-muted-foreground ml-auto" />
++                        <a href="/about" target="_blank" rel="noreferrer">
++                          <BookOpen />{" 关于 DD Bot 与使用说明"}<ArrowUpRight className="text-muted-foreground ml-auto" />
                          </a>
                        </DropdownMenuItem>
                        {/* A viewer can't upload or send (requireWorkspace answers 403). */}
@@ -8173,7 +8266,7 @@
 -        <p className={cn('text-zinc-400', large ? 'mt-3 text-sm' : 'mt-1.5 text-xs')}>
 -          Ask an owner or admin to get Brigade Cloud.
 -        </p>
-+        <p className={cn('text-zinc-400', large ? 'mt-3 text-sm' : 'mt-1.5 text-xs')}>{"问主人或管理员Brigade云门."}</p>
++        <p className={cn('text-zinc-400', large ? 'mt-3 text-sm' : 'mt-1.5 text-xs')}>{"问主人或管理员 DD Bot 云门."}</p>
        )}
        {error && <p className="text-xs text-destructive-text">{error}</p>}
      </div>
@@ -8256,6 +8349,15 @@
    )
 --- a/apps/web/components/dictation.tsx
 +++ b/apps/web/components/dictation.tsx
+@@ -45,7 +45,7 @@
+ /** What the API said went wrong, in words for the person. */
+ function problem(e: unknown) {
+   if (e instanceof DOMException && (e.name === 'NotAllowedError' || e.name === 'SecurityError'))
+-    return 'Brigade may not use the microphone: allow it in your browser’s or system’s settings'
++    return 'DD Bot may not use the microphone: allow it in your browser’s or system’s settings'
+   if (e instanceof DOMException && e.name === 'NotFoundError') return 'No microphone was found'
+   if (e instanceof ApiError) return e.message
+   return 'Dictation failed, try again'
 @@ -131,13 +131,13 @@
          if (!now.heard || audio.size === 0) {
            levels.current = []
@@ -8286,13 +8388,13 @@
          size="icon-sm"
          className={cn(style, 'text-muted-foreground')}
 -        tooltip="Dictation comes with Brigade Cloud"
-+        tooltip={"口述会伴随着Brigade云头"}
++        tooltip={"口述会伴随着 DD Bot 云头"}
        >
          <Link
            href="/app/billing"
            onClick={(e) => clickSettings(e, '/app/billing')}
 -          aria-label="Dictation comes with Brigade Cloud"
-+          aria-label={"口述会伴随着Brigade云头"}
++          aria-label={"口述会伴随着 DD Bot 云头"}
          >
            <Mic aria-hidden />
          </Link>
@@ -8387,7 +8489,7 @@
 -        <p className="text-sm text-muted-foreground">
 -          More files changed than Brigade shows. See the rest on GitHub.
 -        </p>
-+        <p className="text-sm text-muted-foreground">{"更改的文件多于Brigade显示。GitHub."}</p>
++        <p className="text-sm text-muted-foreground">{"更改的文件多于 DD Bot 显示。GitHub."}</p>
        )}
      </div>
    )
@@ -8842,7 +8944,7 @@
      return (
        <p className="text-sm text-muted-foreground">
 -        {s.unavailable ?? 'Not available on this Brigade server.'}
-+        {s.unavailable ?? "不详Brigade服务器。"}
++        {s.unavailable ?? "当前部署未配置此服务。"}
        </p>
      )
  
@@ -8982,6 +9084,15 @@
                </p>
              )}
            </div>
+@@ -393,7 +386,7 @@
+   member: 'A member of this workspace (verified by the mail server)',
+   contact: 'A known contact',
+   unknown: 'Someone this workspace has not exchanged mail with',
+-  brigade: 'One of Brigade’s own addresses',
++  brigade: 'One of DD Bot’s own addresses',
+ }
+
+ const strings = (value: unknown) =>
 @@ -464,23 +457,21 @@
          className,
        )}
@@ -9064,7 +9175,7 @@
        setSent(true)
      } catch {
 -      setError('Could not reach Brigade. Check your connection and try again.')
-+      setError("无法到达Brigade。检查您的连接并再次尝试。")
++      setError("无法到达 DD Bot。检查您的连接并再次尝试。")
      } finally {
        turnstile.reset()
        setBusy(false)
@@ -9077,7 +9188,7 @@
        onSignedIn()
      } catch {
 -      setError('Could not reach Brigade. Check your connection and try again.')
-+      setError("无法到达Brigade。检查您的连接并再次尝试。")
++      setError("无法到达 DD Bot。检查您的连接并再次尝试。")
      } finally {
        setBusy(false)
      }
@@ -9093,7 +9204,7 @@
        onSignedIn()
      } catch {
 -      setError('Could not reach Brigade. Check your connection and try again.')
-+      setError("无法到达Brigade。检查您的连接并再次尝试。")
++      setError("无法到达 DD Bot。检查您的连接并再次尝试。")
      } finally {
        setBusy(false)
      }
@@ -9179,7 +9290,7 @@
 -                It went to the Brigade team. We read every one, and may reply by email.
 -              </DialogDescription>
 +              <DialogTitle>{"谢谢你的反馈"}</DialogTitle>
-+              <DialogDescription>{"它去到一个Brigade我们每个都读过 也可以用电子邮件回信"}</DialogDescription>
++              <DialogDescription>{"反馈会保存在当前部署。管理员配置了收件邮箱时，也会收到邮件通知。"}</DialogDescription>
              </DialogHeader>
 -            <Button variant="secondary" className="mt-2" onClick={() => close(false)}>
 -              Close
@@ -9194,7 +9305,7 @@
 -                Tell the Brigade team about a bug or an idea, with screenshots or files.
 -              </DialogDescription>
 +              <DialogTitle>{"反馈"}</DialogTitle>
-+              <DialogDescription className="sr-only">{"告诉Brigade有关错误或想法的团队,有截图或文件。"}</DialogDescription>
++              <DialogDescription className="sr-only">{"描述问题或建议，也可以附上截图或文件。"}</DialogDescription>
              </DialogHeader>
              <fieldset disabled={sending} className="flex min-w-0 flex-col gap-4">
                <div className="flex flex-col gap-2">
@@ -9228,7 +9339,7 @@
              {error && <p className="text-destructive-text text-sm">{error}</p>}
              <DialogFooter className="items-center sm:justify-between">
 -              <span className="text-muted-foreground text-xs">Goes to the Brigade team</span>
-+              <span className="text-muted-foreground text-xs">{"进入Brigade团队"}</span>
++              <span className="text-muted-foreground text-xs">{"提交到当前工作区的反馈服务"}</span>
                <div className="flex gap-2">
                  <Button
                    type="button"
@@ -9885,7 +9996,7 @@
 +                      `上次测量失败 :${latest.detail ?? 'no value'}`
                      ) : (
 -                      `Measured by Brigade ${when(latest.at)}`
-+                      `以Brigade${when(latest.at)}`
++                      `以 DD Bot${when(latest.at)}`
                      )
                    ) : c.recipe.kind === 'person' ? (
 -                    'You judge it'
@@ -10145,6 +10256,15 @@
      </div>
 --- a/apps/web/components/google-sign-in.tsx
 +++ b/apps/web/components/google-sign-in.tsx
+@@ -31,7 +31,7 @@
+         setBusy(false)
+       }
+     } catch {
+-      onError('Could not reach Brigade. Check your connection and try again.')
++      onError('Could not reach DD Bot. Check your connection and try again.')
+       setBusy(false)
+     }
+   }
 @@ -62,8 +62,6 @@
            fill="#EA4335"
            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.56 10.56 0 0 0 12 1 11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"
@@ -10435,7 +10555,7 @@
              <span>
 -              <span className={h('hide-s')}>Get your </span>24/7 AI team
 -            </span>
-+              <span className={h('hide-s')}>{"了解 "}</span>{"Brigade Cloud"}</span>
++              <span className={h('hide-s')}>{"了解 "}</span>{"云电脑"}</span>
            </a>
          </nav>
        </div>
@@ -10537,12 +10657,12 @@
 -            <Button className="self-start" disabled={busy} onClick={() => void subscribe()}>
 -              Get Brigade Cloud · $15/mo
 -            </Button>
-+            <Button className="self-start" disabled={busy} onClick={() => void subscribe()}>{"获取( G)Brigade云 15美元/月(单位:千美元)"}</Button>
++            <Button className="self-start" disabled={busy} onClick={() => void subscribe()}>{"获取( G)DD Bot 云 15美元/月(单位:千美元)"}</Button>
            ) : (
 -            <p className="text-sm text-muted-foreground">
 -              Email comes with Brigade Cloud, from $15 a month. Ask an owner or admin to subscribe.
 -            </p>
-+            <p className="text-sm text-muted-foreground">{"电子邮件随即来Brigade云,每月15元,请业主或管理员订阅."}</p>
++            <p className="text-sm text-muted-foreground">{"电子邮件随即来 DD Bot 云,每月15元,请业主或管理员订阅."}</p>
            )}
            {error && <p className="text-sm text-destructive-text">{error}</p>}
          </section>
@@ -10649,7 +10769,7 @@
 -                <DropdownMenuLabel className="pl-8 text-xs font-normal text-muted-foreground">
 -                  Brigade addresses
 -                </DropdownMenuLabel>
-+                <DropdownMenuLabel className="pl-8 text-xs font-normal text-muted-foreground">{"Brigade地址"}</DropdownMenuLabel>
++                <DropdownMenuLabel className="pl-8 text-xs font-normal text-muted-foreground">{"DD Bot 地址"}</DropdownMenuLabel>
                  {brigade.map((s) => (
                    <SourceItem key={s.id} source={s} />
                  ))}
@@ -11152,6 +11272,15 @@
                    >
                      {body}
                    </button>
+@@ -1648,7 +1603,7 @@
+       <MediaPreview
+         media={viewing}
+         onClose={() => setViewing(undefined)}
+-        unavailable="This image can’t be shown: its mailbox no longer has it, or Brigade did not keep it."
++        unavailable="This image can’t be shown: its mailbox no longer has it, or DD Bot did not keep it."
+       />
+     </>
+   )
 @@ -1724,7 +1679,7 @@
          <div className="flex min-w-0 flex-1 flex-col gap-1">
            <p className="flex flex-wrap items-center gap-x-1.5 text-sm">
@@ -11289,11 +11418,15 @@
    )
 --- a/apps/web/components/legal-consent.tsx
 +++ b/apps/web/components/legal-consent.tsx
-@@ -5,19 +5,10 @@
- /** Under a sign-in or sign-up form: signing in with a code or Google can also create the account. */
+@@ -1,24 +1,12 @@
+ import Link from 'next/link'
+
+-const link = 'underline underline-offset-4 hover:text-foreground'
+-
+-/** Under a sign-in or sign-up form: signing in with a code or Google can also create the account. */
  export function LegalConsent() {
    return (
--    <p className="text-center text-xs text-muted-foreground">
+     <p className="text-center text-xs text-muted-foreground">
 -      By continuing, you agree to Brigade&apos;s{' '}
 -      <Link href="/terms" target="_blank" className={link}>
 -        Terms of service
@@ -11301,18 +11434,18 @@
 -      and{' '}
 -      <Link href="/dpa" target="_blank" className={link}>
 -        Data processing agreement
--      </Link>
++      账号由当前 DD Bot 部署管理。{' '}
++      <Link href="/about" target="_blank" className="underline underline-offset-4 hover:text-foreground">
++        了解本地版与数据存放方式
+       </Link>
 -      , and acknowledge its{' '}
 -      <Link href="/privacy" target="_blank" className={link}>
 -        Privacy policy
 -      </Link>
-+    <p className="text-center text-xs text-muted-foreground">{"继续即表示你同意 Brigade 的"}{' '}
-+      <Link href="/terms" target="_blank" className={link}>{"服务条款"}</Link>{' '}{"和"}{' '}
-+      <Link href="/dpa" target="_blank" className={link}>{"数据处理协议"}</Link>{"，并已阅读"}{' '}
-+      <Link href="/privacy" target="_blank" className={link}>{"隐私政策"}</Link>
-       .
+-      .
      </p>
    )
+ }
 --- a/apps/web/components/library-browser.tsx
 +++ b/apps/web/components/library-browser.tsx
 @@ -351,7 +351,7 @@
@@ -12418,7 +12551,7 @@
 -              Brigade&apos;s domain: sends and receives directly, nothing to set up. Every mailbox
 -              has an address on it, and an agent signs up to services with it.
 -            </span>
-+            <span className="text-sm text-muted-foreground">{"Brigade'域名:直接发送和接收,没有设置。每个邮箱上都有地址,一个代理签名到服务处。"}</span>
++            <span className="text-sm text-muted-foreground">{"DD Bot'域名:直接发送和接收,没有设置。每个邮箱上都有地址,一个代理签名到服务处。"}</span>
            </div>
          </div>
        </Card>
@@ -12458,27 +12591,28 @@
          </div>
          <ErrorLine error={look.error} />
        </form>
-@@ -218,24 +205,24 @@
+@@ -218,39 +205,38 @@
          <div className="flex flex-col gap-3 text-sm">
            <p className="text-muted-foreground">
              {lookup.brigade
 -              ? `${lookup.name}'s mail already comes to Brigade.`
-+              ? `${lookup.name}'已经收到邮件了'Brigade.`
++              ? `${lookup.name}'已经收到邮件了'DD Bot.`
                : provider
 -                ? `${lookup.name}'s mail goes to ${lookup.mx[0]} today. Brigade leaves it there: each address is forwarded from it.`
 -                : `${lookup.name} receives no mail yet: Brigade can receive it directly.`}
 +                ? `${lookup.name}邮件发送到${lookup.mx[0]}今时.Brigade留在那里:每个地址都从它那里转过来。`
-+                : `${lookup.name}尚未收到邮件 :Brigade可以直接接收它。`}
++                : `${lookup.name}尚未收到邮件 :DD Bot 可以直接接收它。`}
            </p>
            <fieldset className="flex flex-col gap-2">
 -            <legend className="sr-only">How its mail reaches Brigade</legend>
-+            <legend className="sr-only">{"它的邮件是如何到达的Brigade"}</legend>
++            <legend className="sr-only">{"它的邮件是如何到达的 DD Bot"}</legend>
              <Choice
                checked={receiving === 'forward'}
                onSelect={() => setReceiving('forward')}
 -              title="By forwarding"
+-              text="Its mail stays where it is (Google Workspace, Microsoft 365…). You forward each mailbox's address to Brigade."
 +              title={"通过转发"}
-               text="Its mail stays where it is (Google Workspace, Microsoft 365…). You forward each mailbox's address to Brigade."
++              text="Its mail stays where it is (Google Workspace, Microsoft 365…). You forward each mailbox's address to DD Bot."
              />
              <Choice
                checked={receiving === 'direct'}
@@ -12489,14 +12623,17 @@
                text={
                  provider
                    ? `Not for ${lookup.name}: it would take the mail ${lookup.mx[0]} receives. Use a subdomain, such as team.${lookup.name}.`
-@@ -245,12 +232,11 @@
+-                  : 'Its MX points to Brigade: every address on it works at once, nothing to forward.'
++                  : 'Its MX points to DD Bot: every address on it works at once, nothing to forward.'
+               }
+             />
            </fieldset>
            <p className="text-muted-foreground">
              {receiving === 'forward'
 -              ? `Then add the DNS records Brigade shows at your DNS provider, so mail goes out as ${lookup.name}. The MX and SPF of your current mail do not change.`
 -              : `Then add the DNS records Brigade shows at your DNS provider, its MX included: mail goes out as ${lookup.name} and comes in to Brigade.`}
-+              ? `然后添加 DNS 记录Brigade显示在您的 DNS 提供者,所以邮件会以${lookup.name}。您当前邮件的 MX 和 SPF 不变。`
-+              : `然后添加 DNS 记录Brigade在您的 DNS 提供者中显示,其 MX 包括: 邮件输出为${lookup.name}并进来Brigade.`}
++              ? `然后添加 DNS 记录 DD Bot 显示在您的 DNS 提供者,所以邮件会以${lookup.name}。您当前邮件的 MX 和 SPF 不变。`
++              : `然后添加 DNS 记录 DD Bot 在您的 DNS 提供者中显示,其 MX 包括: 邮件输出为${lookup.name}并进来 DD Bot.`}
            </p>
            <div className="flex items-center gap-3">
 -            <Button size="sm" disabled={add.busy} onClick={() => void create()}>
@@ -12505,6 +12642,15 @@
              </Button>
              <ErrorLine error={add.error} />
            </div>
+@@ -297,7 +283,7 @@
+     ? `Remove ${d.name}? Mail stops going out as it.`
+     : `Remove ${d.name}? Mail stops going out as it, and ${d.addresses.join(', ')} ${
+         d.addresses.length === 1 ? 'stops' : 'stop'
+-      } working. Mailboxes keep their address on Brigade's domain.`
++      } working. Mailboxes keep their address on DD Bot's domain.`
+
+ function DomainCard({
+   domain: d,
 @@ -336,9 +322,7 @@
                      .run(() => api(`/email/domains/${d.id}/check`, { body: {} }))
                      .then(() => reload())
@@ -12533,7 +12679,7 @@
 -          ? `Mail to its addresses stays with ${d.name}'s mail provider; each mailbox's page says where to forward its address.`
 -          : `Its MX points to Brigade: mail to any of its mailboxes' addresses arrives directly.`}
 +          ? `寄至地址的邮件${d.name}邮件供应商;每个邮箱的页面都写着要向何处转发地址.`
-+          : `它的MX指向Brigade:寄到任何邮箱的地址都会直接到达.`}
++          : `它的MX指向 DD Bot:寄到任何邮箱的地址都会直接到达.`}
        </p>
        {admin && !verified && <CloudflareRecords domain={d} reload={reload} />}
        {!verified && (
@@ -12541,7 +12687,7 @@
 -          Add its records within 3 days. After that, while they are not in, another workspace on
 -          Brigade can add {d.name} instead.
 -        </p>
-+        <p className="text-sm text-muted-foreground">{"3天内添加其记录。之后,虽然它们不在,但另一个工作区在Brigade可添加 "}{d.name}{" 换作是的"}</p>
++        <p className="text-sm text-muted-foreground">{"3天内添加其记录。之后,虽然它们不在,但另一个工作区在 DD Bot 可添加 "}{d.name}{" 换作是的"}</p>
        )}
        {d.addresses.length > 0 && (
          <p className="text-sm">
@@ -12568,7 +12714,7 @@
        {accounts.length === 0 ? (
 -        <p className="text-muted-foreground">
 -          Connect your Cloudflare account and Brigade adds these records for you.{' '}
-+        <p className="text-muted-foreground">{"连接您的Cloudflare账户和账户Brigade把这些记录加给你。"}{' '}
++        <p className="text-muted-foreground">{"连接您的Cloudflare账户和账户 DD Bot 把这些记录加给你。"}{' '}
            <Link
              href="/app/connections?app=cloudflare"
              onClick={(e) => clickSettings(e, '/app/connections?app=cloudflare')}
@@ -12584,7 +12730,7 @@
 -            Brigade can add these records there for you. It leaves the domain&apos;s other records
 -            as they are, and never replaces one.
 -          </p>
-+          <p className="text-muted-foreground">{"Brigade也可以为您添加这些记录。它会保留域内其他记录的原样,并且永远不会替换一个记录。"}</p>
++          <p className="text-muted-foreground">{"DD Bot 也可以为您添加这些记录。它会保留域内其他记录的原样,并且永远不会替换一个记录。"}</p>
            <div className="flex flex-wrap items-center gap-2">
              {accounts.length > 1 && (
                <Select value={account} onValueChange={setChosen}>
@@ -12625,7 +12771,7 @@
 -          Brigade never replaces a record: change the one in the way on Cloudflare, then add them
 -          again.
 -        </p>
-+        <p className="text-muted-foreground">{"Brigade永不替换记录: 更改运行中的记录Cloudflare,然后再添加它们。"}</p>
++        <p className="text-muted-foreground">{"DD Bot 永不替换记录: 更改运行中的记录Cloudflare,然后再添加它们。"}</p>
        )}
        {done?.results.every((r) => r.result === 'added' || r.result === 'present') && (
 -        <p className="text-muted-foreground">
@@ -12740,7 +12886,7 @@
      return (
        <Card className="px-5 py-5 text-sm text-muted-foreground">
 -        {state.unavailable ?? 'Brigade addresses are not available on this server.'}
-+        {state.unavailable ?? "Brigade此服务器上没有地址 。"}
++        {state.unavailable ?? "DD Bot 此服务器上没有地址 。"}
        </Card>
      )
  
@@ -12825,7 +12971,7 @@
              <div className="flex flex-wrap items-center gap-1">
                <Input
                  id="mailbox-local"
-@@ -361,7 +347,7 @@
+@@ -361,11 +347,11 @@
                    setLocal(undefined)
                  }}
                >
@@ -12834,6 +12980,11 @@
                    <SelectValue />
                  </SelectTrigger>
                  <SelectContent>
+-                  <SelectItem value={BRIGADE}>{state?.domain ?? 'Brigade'}</SelectItem>
++                  <SelectItem value={BRIGADE}>{state?.domain ?? 'DD Bot'}</SelectItem>
+                   {(domains.data ?? []).map((d) => (
+                     <SelectItem key={d.id} value={d.name}>
+                       {d.name}
 @@ -376,17 +362,15 @@
              </div>
              <p className="text-xs text-muted-foreground">
@@ -12845,7 +12996,7 @@
 +                  ? `打开${domainName},共享的邮箱会从这个邮箱中获得自己制作的名字,例如支持-askli-7f3k.`
                    : brigade
 -                    ? `Unique across Brigade; it stays this agent's for good.`
-+                    ? `独到的横跨Brigade永远是这个特工的`
++                    ? `独到的横跨 DD Bot 永远是这个特工的`
                      : domains.data?.find((d) => d.name === domain)?.receiving === 'forward'
 -                      ? `${domain}'s mail stays with its provider: the mailbox's page says where to forward ${value || 'it'}@${domain}.`
 -                      : `Mail to it arrives directly once ${domain}'s DNS records are in.`}{' '}
@@ -13198,7 +13349,7 @@
              value={local}
              onChange={(e) => setLocal(e.target.value)}
              className="w-44 bg-card font-mono"
-@@ -927,7 +859,7 @@
+@@ -927,11 +859,11 @@
          )}
          <span className="font-mono text-sm text-muted-foreground">@</span>
          <Select value={domain} onValueChange={setDomain}>
@@ -13207,6 +13358,11 @@
              <SelectValue />
            </SelectTrigger>
            <SelectContent>
+-            <SelectItem value={BRIGADE}>{brigadeDomain || 'Brigade'}</SelectItem>
++            <SelectItem value={BRIGADE}>{brigadeDomain || 'DD Bot'}</SelectItem>
+             {domains.map((d) => (
+               <SelectItem key={d.id} value={d.name}>
+                 {d.name}
 @@ -941,12 +873,8 @@
          </Select>
        </div>
@@ -13272,7 +13428,7 @@
 -          Brigade keeps only the mail a rule takes; the rest stays in Gmail.
 -        </span>
 +        {shared ? "A 类Gmail与每个对话共享账户。" : "自己来Gmail账户。"}{' '}
-+        <span className="text-muted-foreground">{"Brigade仅保留邮件为规则;其余留在Gmail."}</span>
++        <span className="text-muted-foreground">{"DD Bot 仅保留邮件为规则;其余留在Gmail."}</span>
        </p>
        {shared && (
          <label className="flex items-start gap-2">
@@ -13944,7 +14100,7 @@
          {/* Whose word it is: Brigade's measurement, or the teammate's reading. */}
          <span className="text-[11px] text-muted-foreground/80">
 -          {n.source === 'goal' ? 'Measured by Brigade' : 'As the teammate read it'}
-+          {n.source === 'goal' ? "以Brigade" : "当队友读到时"}
++          {n.source === 'goal' ? "以 DD Bot" : "当队友读到时"}
            {latest && <> · {timeAgo(latest.at)}</>}
          </span>
        </div>
@@ -14159,7 +14315,7 @@
 -            label="Number to follow"
 -            hint="Optional. Your teammate records it where Brigade can't read it; a goal in one of its threads measures it instead."
 +            label={"数字将跟踪"}
-+            hint={"可选的,你的队友把它记录下来了Brigade无法读取它;一个目标在它的线条之一来测量它。"}
++            hint={"可选的,你的队友把它记录下来了 DD Bot 无法读取它;一个目标在它的线条之一来测量它。"}
            >
              <div className="grid grid-cols-[1fr_5rem_6rem] gap-2">
                <Input
@@ -14837,6 +14993,15 @@
      detail: 'Also replies in threads you started.',
    },
  ]
+@@ -199,7 +199,7 @@
+         ? `Sent to ${sent} of your ${devices === 1 ? 'device' : `${devices} devices`}. It should show in a few seconds.${errors.length ? ` Not sent: ${errors.join('; ')}` : ''}`
+         : devices
+           ? `Not sent: ${errors.join('; ') || 'the push service refused it'}`
+-          : 'Brigade has no device of yours: turn notifications off and on again here.',
++          : 'DD Bot has no device of yours: turn notifications off and on again here.',
+     )
+   }
+
 @@ -216,9 +216,7 @@
    return (
      <div data-id="notifications-settings">
@@ -14844,7 +15009,7 @@
 -        <p className="text-muted-foreground text-sm">
 -          Notifications are not set up on this Brigade yet.
 -        </p>
-+        <p className="text-muted-foreground text-sm">{"没有为此建立通知Brigade还没有。"}</p>
++        <p className="text-muted-foreground text-sm">{"没有为此建立通知 DD Bot 还没有。"}</p>
        ) : (
          <div className="flex flex-col gap-5">
            <section
@@ -14859,14 +15024,14 @@
 -                On iPhone, add Brigade to your Home Screen first: tap Share, then Add to Home
 -                Screen. Open it from there and turn notifications on here.
 -              </p>
-+              <p className="text-muted-foreground text-sm">{"在 iPhone 上添加Brigade打开您的家屏幕: 启动共享,然后添加到家屏幕。从此打开并打开通知 。"}</p>
++              <p className="text-muted-foreground text-sm">{"在 iPhone 上添加 DD Bot 打开您的家屏幕: 启动共享,然后添加到家屏幕。从此打开并打开通知 。"}</p>
              )}
              {device === 'app' && (
 -              <p className="text-muted-foreground text-sm">
 -                This version of Brigade.app can’t show notifications: update it (Check for Updates…
 -                in its menu), or turn them on in your browser.
 -              </p>
-+              <p className="text-muted-foreground text-sm">{"这个版本Brigadeapp 无法显示通知: 更新它(在菜单中检查更新... ) ,或者在浏览器中打开 。"}</p>
++              <p className="text-muted-foreground text-sm">{"这个版本桌面应用 无法显示通知: 更新它(在菜单中检查更新... ) ,或者在浏览器中打开 。"}</p>
              )}
              {device === 'unsupported' && (
 -              <p className="text-muted-foreground text-sm">
@@ -14879,7 +15044,7 @@
 -                Notifications are blocked for Brigade. Allow them in this browser’s settings, then
 -                come back here.
 -              </p>
-+              <p className="text-muted-foreground text-sm">{"通知被屏蔽用于Brigade。允许它们在浏览器的设置中,然后回到这里。"}</p>
++              <p className="text-muted-foreground text-sm">{"通知被屏蔽用于 DD Bot。允许它们在浏览器的设置中,然后回到这里。"}</p>
              )}
              {device === 'off' && (
                <div className="flex items-center justify-between gap-3">
@@ -14925,7 +15090,7 @@
 -            stays quiet while you’re looking at Brigade, reminds you once at most, and sends no more
 -            than 4 an hour.
 -          </p>
-+          <p className="text-muted-foreground text-xs">{"Brigade等待一分钟,然后才告诉你,所以一个突如其来的通知就来了。它静静地看着它。Brigade最多提醒你一次 每小时发送不超过4次"}</p>
++          <p className="text-muted-foreground text-xs">{"DD Bot 等待一分钟,然后才告诉你,所以一个突如其来的通知就来了。它静静地看着它。DD Bot 最多提醒你一次 每小时发送不超过4次"}</p>
          </div>
        )}
      </div>
@@ -15054,7 +15219,7 @@
 -                  Approvals given together don&apos;t count when Brigade measures whether this
 -                  action can run without asking.
 -                </p>
-+                <p>{"核准所有 "}{decidable}{" 每个人像自己批准一样继续前进 一起批准的不算什么时候Brigade衡量此项行动能否在不询问的情况下运行。"}</p>
++                <p>{"核准所有 "}{decidable}{" 每个人像自己批准一样继续前进 一起批准的不算什么时候 DD Bot 衡量此项行动能否在不询问的情况下运行。"}</p>
                  <div className="flex flex-wrap gap-2">
 -                  <Button size="sm" disabled={busy} onClick={() => void approveAll(group)}>
 -                    Approve all {decidable}
@@ -15126,7 +15291,7 @@
          <span className="font-semibold">{playbook.name}</span>
 -        <span className="text-xs text-muted-foreground">
 -          By {playbook.source === 'brigade' ? 'Brigade' : playbook.source} · v{playbook.version}
-+        <span className="text-xs text-muted-foreground">{"以 "}{playbook.source === 'brigade' ? 'Brigade' : playbook.source}{" · 妇女"}{playbook.version}
++        <span className="text-xs text-muted-foreground">{"以 "}{playbook.source === 'brigade' ? 'DD Bot' : playbook.source}{" · 版本 "}{playbook.version}
          </span>
        </div>
        <p className="text-sm">{playbook.description}</p>
@@ -15340,7 +15505,7 @@
                    <span className="text-sm font-semibold">{t.name}</span>
                    <span className="text-xs text-muted-foreground">
 -                    {t.source === 'brigade' ? 'Brigade' : t.source} · v{t.version} · {t.description}
-+                    {t.source === 'brigade' ? 'Brigade' : t.source}{" · 妇女"}{t.version} · {t.description}
++                    {t.source === 'brigade' ? 'DD Bot' : t.source}{" · 版本 "}{t.version} · {t.description}
                    </span>
                  </div>
 -                <Button size="sm" variant="outline" onClick={() => setInstalling(t)}>
@@ -15658,7 +15823,7 @@
              <span>
 -              {p.source === 'brigade' ? 'Brigade' : p.source} · Version {p.version}
 -              {p.update && ` · ${p.update.version} available`}
-+              {p.source === 'brigade' ? 'Brigade' : p.source}{" • 版本 "}{p.version}
++              {p.source === 'brigade' ? 'DD Bot' : p.source}{" • 版本 "}{p.version}
 +              {p.update && ` ·${p.update.version}备有`}
              </span>
              {p.update?.canUpdate && (
@@ -16397,7 +16562,7 @@
 -                      ? `Skipped: ${askerName} carries on without it.`
 -                      : 'Brigade makes a random value.'}
 +                      ? `跳过 :${askerName}没有它,继续前进。`
-+                      : "Brigade生成随机值。"}
++                      : "DD Bot 生成随机值。"}
                    </span>
                    <Button
                      variant="link"
@@ -16542,7 +16707,7 @@
 -          <span className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">
 -            Brigade makes a new random value.
 -          </span>
-+          <span className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">{"Brigade生成新的随机值。"}</span>
++          <span className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">{"DD Bot 生成新的随机值。"}</span>
          ) : (
            <Input
              autoFocus
@@ -16631,7 +16796,7 @@
 -                  <span className="min-w-0 flex-1 text-sm text-muted-foreground">
 -                    Brigade makes a random value.
 -                  </span>
-+                  <span className="min-w-0 flex-1 text-sm text-muted-foreground">{"Brigade生成随机值。"}</span>
++                  <span className="min-w-0 flex-1 text-sm text-muted-foreground">{"DD Bot 生成随机值。"}</span>
                  ) : (
                    <Input
                      type={row.kind === 'secret' ? 'password' : 'text'}
@@ -16666,7 +16831,15 @@
          )
 --- a/apps/web/components/project-decisions.tsx
 +++ b/apps/web/components/project-decisions.tsx
-@@ -31,11 +31,11 @@
+@@ -24,18 +24,18 @@
+ }
+
+ const FLAG_TEXT: Record<DecisionFlag, string> = {
+-  no_status: 'No status line Brigade can read',
++  no_status: 'No status line DD Bot can read',
+   merged_not_shipped: 'A pull request for it is merged: is it shipped?',
+   no_reference: 'Shipped, but names no reference',
+ }
  
  const FILTERS = {
    open: {
@@ -17598,6 +17771,15 @@
          className="relative z-10 hover:text-foreground hover:underline"
 --- a/apps/web/components/queued-messages.tsx
 +++ b/apps/web/components/queued-messages.tsx
+@@ -78,7 +78,7 @@
+ /** Why it did not get through, for the person. */
+ export const notThroughText = (m: Outgoing) =>
+   m.state === 'unsent'
+-    ? `Not sent: ${m.error ?? 'Brigade could not take this message.'}`
++    ? `Not sent: ${m.error ?? 'DD Bot could not take this message.'}`
+     : 'Not delivered: the computer did not confirm it got this message.'
+
+ /**
 @@ -140,7 +140,7 @@
      '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/message:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100 data-[state=open]:opacity-100'
  
@@ -17607,6 +17789,15 @@
        {queued.map((m) => {
          const files = m.attachments.length
          const fromBrigade = m.memberId === null
+@@ -152,7 +152,7 @@
+                 ? 'Reports from sub-threads'
+                 : childNote(m.text) === 'task' || childNote(m.text) === 'parent'
+                   ? 'From the parent thread'
+-                  : (brigadeNote(m.text, true)?.label ?? 'From Brigade'))
++                  : (brigadeNote(m.text, true)?.label ?? 'From DD Bot'))
+         // Anyone who may write gives a message to the turn, whoever wrote it.
+         const steer = canSteer && m.waitingFor === 'turn'
+         const parallel =
 @@ -193,7 +193,7 @@
                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey))
                        e.currentTarget.form?.requestSubmit()
@@ -18068,7 +18259,7 @@
 -          Save my account
 -          <ArrowRight className="size-3.5" aria-hidden />
 +        <p className="font-semibold">{"尚未开户"}</p>
-+        <p className="text-muted-foreground mt-1 text-[0.8125rem] leading-snug">{"用您的电子邮件保存它以保留此工作区并使用Brigade在你的电话。"}</p>
++        <p className="text-muted-foreground mt-1 text-[0.8125rem] leading-snug">{"用邮箱保存账号，以便下次登录时继续使用这个工作区。"}</p>
 +        <Button size="sm" className="mt-2.5 w-full rounded-full" onClick={onSave}>{"省省我的账吧"}<ArrowRight className="size-3.5" aria-hidden />
          </Button>
        </div>
@@ -18796,6 +18987,15 @@
  ]
  
  const LEVEL: Record<string, string> = {
+@@ -42,7 +42,7 @@
+       ? name('member', item.actor.id, 'A former member')
+       : item.actor.type === 'teammate'
+         ? name('teammate', item.actor.id, 'A former teammate')
+-        : 'Brigade'
++        : 'DD Bot'
+   const target = (fallback = 'something') =>
+     name(item.target.type, item.target.id, (d.name as string | undefined) ?? fallback)
+   const credential = target('a deleted secret')
 @@ -172,7 +172,7 @@
      <div className="flex flex-col gap-4">
        <div className="flex flex-wrap gap-3">
@@ -19260,7 +19460,7 @@
 -            Brigade never sees your password or tokens: you sign in on the vendor&apos;s own page,
 -            and the login stays on the computer.
 -          </p>
-+          <p>{"请在服务商的页面上登录。登录凭据保存在连接的计算机上，Brigade 无法查看你的密码或令牌。"}</p>
++          <p>{"请在服务商页面登录。模型账号的登录凭据由执行任务的电脑上的客户端管理。"}</p>
          </div>
          {error && <p className="text-sm text-destructive-text">{error}</p>}
        </header>
@@ -19320,6 +19520,15 @@
                          {c.kind === 'cloud' ? <Cloud aria-hidden /> : <Laptop aria-hidden />}
 --- a/apps/web/components/settings/billing.tsx
 +++ b/apps/web/components/settings/billing.tsx
+@@ -110,7 +110,7 @@
+
+ /** What the plan's status means for the workspace, in a line. */
+ function standing(plan: NonNullable<BillingResponse['plan']>) {
+-  if (plan.complimentary) return 'Included by Brigade'
++  if (plan.complimentary) return 'Included by DD Bot'
+   if (plan.status === 'past_due') return 'Payment failed: update your card to keep it'
+   if (plan.status === 'trialing' && plan.periodEnd) return `Trial until ${day(plan.periodEnd)}`
+   if (plan.cancelAt) return `Ends on ${day(plan.cancelAt)}`
 @@ -157,21 +157,19 @@
      <div className="flex flex-col gap-2 rounded-lg bg-muted/60 px-4 py-3.5">
        <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -19381,7 +19590,7 @@
 -        <Card className="max-w-xl px-6 py-5 text-sm text-muted-foreground">
 -          Billing is off on this Brigade server: the cloud computer, when there is one, is included.
 -        </Card>
-+        <Card className="max-w-xl px-6 py-5 text-sm text-muted-foreground">{"计费费是关闭的这个Brigade服务器:在有云计算机时,包含云计算机。"}</Card>
++        <Card className="max-w-xl px-6 py-5 text-sm text-muted-foreground">{"计费费是关闭的这个 DD Bot 服务器:在有云计算机时,包含云计算机。"}</Card>
        ) : active ? (
          <Card className="max-w-xl gap-5 px-6 py-5">
            <PlanHead tier={tier} line={standing(plan)} dot />
@@ -19459,18 +19668,34 @@
  
 --- a/apps/web/components/settings/computers.tsx
 +++ b/apps/web/components/settings/computers.tsx
-@@ -101,8 +101,8 @@
+@@ -2,6 +2,7 @@
+ import Link from 'next/link'
+ import { useEffect, useState, type ReactNode } from 'react'
+ import { Cloud, EllipsisVertical, Laptop, Plus } from 'lucide-react'
++import { LocalMacComputer, useLocalMacPairing } from '@/components/ddbot-local-computer'
+ import { isAdmin, timeAgo, useDashboard } from '@/components/dashboard'
+ import { Button } from '@/components/ui/button'
+ import { Card } from '@/components/ui/card'
+@@ -72,6 +73,7 @@
+
+ export default function Computers() {
+   const { me } = useDashboard()
++  const localMac = useLocalMacPairing()
+   const computers = useApi<ComputersResponse>('/computers')
+   // "Connect this computer…" in Brigade.app's menu opens /app/computers?desktop=1.
+   const desktop = useSettingsParams().has('desktop')
+@@ -101,8 +103,8 @@
              name: 'computer',
              os: 'Linux',
              url: LINUX_DEB_URL,
 -            label: 'Download for Ubuntu or Debian (.deb)',
 -            other: { url: LINUX_APPIMAGE_URL, label: 'AppImage' },
-+            label: "下载给 Ubuntu 或 Debian (.deb)",
-+            other: { url: LINUX_APPIMAGE_URL, label: "附录" },
++            label: "下载 Ubuntu / Debian 安装包（.deb）",
++            other: { url: LINUX_APPIMAGE_URL, label: "AppImage" },
            }
          : null
  
-@@ -148,12 +148,12 @@
+@@ -148,12 +150,12 @@
    const hoursUsedUp = computers.data?.cloudHoursUsedUp
    if (cloud?.status === 'stopped' && !planNeeded)
      menuItems.push({
@@ -19485,7 +19710,7 @@
        danger: true,
        onSelect: () => void act(() => api(`/computers/${cloud.id}/stop`, { method: 'POST' })),
      })
-@@ -162,7 +162,7 @@
+@@ -162,7 +164,7 @@
    // When its VM no longer starts, say: a new one, with what the old one had.
    if (cloud && cloud.status !== 'creating' && !underWay && !planNeeded && isAdmin(me))
      menuItems.push({
@@ -19494,7 +19719,7 @@
        danger: true,
        onSelect: () => setReplacing(true),
      })
-@@ -186,7 +186,7 @@
+@@ -186,7 +188,7 @@
    return (
      <div className="flex flex-col gap-8">
        <header className="flex flex-col gap-2">
@@ -19503,7 +19728,7 @@
          {error && <p className="text-sm text-destructive-text">{error}</p>}
        </header>
  
-@@ -196,7 +196,7 @@
+@@ -196,7 +198,7 @@
              <Cloud />
            </Tile>
            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -19512,7 +19737,13 @@
              {cloud ? (
                <>
                  {status(
-@@ -215,22 +215,16 @@
+@@ -210,27 +212,21 @@
+                         : hoursUsedUp && cloud.status === 'stopped'
+                           ? `Asleep · Starter’s hours are used up until ${new Date(hoursUsedUp).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`
+                           : planNeeded && cloud.status === 'stopped'
+-                            ? 'Asleep · its Brigade Cloud plan ended'
++                            ? 'Asleep · its 云电脑 plan ended'
+                             : STATUS[cloud.status],
                    'shared',
                  )}
                  {underWay && replacement.error && (
@@ -19539,15 +19770,15 @@
                      <ul className="mt-1 list-disc pl-5">
                        {replacement.problems.map((problem, i) => (
                          <li key={i}>{problem.text}</li>
-@@ -242,19 +236,19 @@
+@@ -242,19 +238,19 @@
              ) : (
                <span className="text-sm text-muted-foreground">
                  {!computers.data?.cloudAvailable
 -                  ? 'Not configured on this Brigade server'
-+                  ? "未在此配置Brigade服务器"
++                  ? "此部署未配置云电脑"
                    : planNeeded
 -                    ? 'Comes with Brigade Cloud, from $15 a month'
-+                    ? "来来来来来来Brigade云哥,一个月十五块"
++                    ? "查看云电脑订阅"
                      : isAdmin(me)
 -                      ? 'Not created yet'
 -                      : 'Ask an owner or admin to create it'}
@@ -19564,7 +19795,7 @@
                </Link>
              </Button>
            )}
-@@ -263,9 +257,7 @@
+@@ -263,9 +259,7 @@
                variant="outline"
                disabled={busy}
                onClick={() => void act(() => api('/computers/cloud', { method: 'POST' }))}
@@ -19575,7 +19806,7 @@
            )}
            {cloud && menuItems.length > 0 && (
              <DropdownMenu>
-@@ -274,7 +266,7 @@
+@@ -274,7 +268,7 @@
                    variant="ghost"
                    size="icon-sm"
                    disabled={busy}
@@ -19584,42 +19815,55 @@
                  >
                    <EllipsisVertical aria-hidden />
                  </Button>
-@@ -333,16 +325,14 @@
+@@ -321,6 +315,9 @@
+           </Hint>
+         ))}
+
++        {localMac && computers.data && me && !mine.some((c) => c.online) && (
++          <LocalMacComputer me={me} onStart={() => void computers.reload()} />
++        )}
+         <div className="flex flex-col gap-4 px-5 py-4">
+           <button
+             type="button"
+@@ -333,25 +330,23 @@
              </Tile>
              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                <span className="font-semibold">
 -                {app ? `Link this ${app.name}` : 'Link your machine'}
-+                {app ? `链接${app.name}` : "连接您的机器"}
++                {localMac ? '连接其他电脑' : '连接电脑'}
                </span>
                <span className="text-sm text-muted-foreground">
                  {link
 -                  ? `${
 -                      app && link.appLink
-+                  ? `${app && link.appLink
-                         ? `Install Brigade for ${app.os}, then open this link in it.${windows ? ` ${WINDOWS_UNSIGNED_HINT}` : ''}`
+-                        ? `Install Brigade for ${app.os}, then open this link in it.${windows ? ` ${WINDOWS_UNSIGNED_HINT}` : ''}`
 -                        : 'Run this in a terminal on your Mac or Linux machine.'
 -                    } The code works once and expires at ${new Date(link.expiresAt).toLocaleTimeString()}.`
 -                  : 'A teammate there acts as you and asks before each write or command'}
-+                        : 'Run this in a terminal on your Mac or Linux machine.'}代码一次有效,到期时间为:${new Date(link.expiresAt).toLocaleTimeString()}.`
-+                  : "一个队友在每次写作或命令前 都像你一样问话"}
++                  ? `${!localMac && app && link.appLink
++                        ? `安装 ${app.os} 兼容客户端后，在客户端中打开配对链接。${windows ? ` ${WINDOWS_UNSIGNED_HINT}` : ''}`
++                        : '在要连接的 Mac 或 Linux 电脑上打开终端，运行以下命令。'}配对码仅可使用一次，有效期至 ${new Date(link.expiresAt).toLocaleTimeString()}.`
++                  : "生成一次性配对码，让这台电脑为工作区运行任务。"}
                </span>
              </span>
            </button>
-@@ -351,7 +341,7 @@
+           {link &&
+-            (app && link.appLink ? (
++            (!localMac && app && link.appLink ? (
                <>
                  <div className="flex flex-wrap gap-2">
                    <Button asChild variant="outline">
 -                    <a href={app.url}>{app.label ?? `Download Brigade for ${app.os}`}</a>
-+                    <a href={app.url}>{app.label ?? `下载Brigade(单位:千美元)${app.os}`}</a>
++                    <a href={app.url}>{app.label ?? `下载 ${app.os} 兼容客户端`}</a>
                    </Button>
                    {app.other && (
                      <Button asChild variant="outline">
-@@ -359,12 +349,12 @@
+@@ -359,12 +354,12 @@
                      </Button>
                    )}
                    <Button asChild>
 -                    <a href={link.appLink}>Open in Brigade</a>
-+                    <a href={link.appLink}>{"打开Brigade"}</a>
++                    <a href={link.appLink}>{"在兼容客户端中打开"}</a>
                    </Button>
                  </div>
                  {mac && (
@@ -19629,7 +19873,7 @@
                      <pre className="mt-2 rounded-md border bg-muted p-4 font-mono text-sm break-all whitespace-pre-wrap text-foreground">
                        {link.command}
                      </pre>
-@@ -383,20 +373,11 @@
+@@ -383,20 +378,11 @@
          <Dialog open={replacing} onOpenChange={setReplacing}>
            <DialogContent>
              <DialogHeader>
@@ -19643,7 +19887,7 @@
 -                deleted.
 -              </DialogDescription>
 +              <DialogTitle>{"替换云计算机?"}</DialogTitle>
-+              <DialogDescription>{"Brigade安装新的云计算机 并放回旧的:每条线的文档,克劳德和Codex签名、 队友的预定任务和浏览器的登录。如果旧的仍然回答,它会先被备份;否则会使用它的最新备份,从几分钟前开始。在背景站运行的指令, 并且告诉队友。 旧的计算机会被停止保存, 永远不会删除 。"}</DialogDescription>
++              <DialogDescription>{"将从备份恢复对话文件、Claude 和 Codex 的登录状态、定时任务及浏览器登录状态。旧电脑可连接时会先备份，否则使用最近一次备份。后台命令会停止，队友将收到通知。旧电脑会停机保留。"}</DialogDescription>
              </DialogHeader>
              <DialogFooter>
 -              <Button variant="outline" onClick={() => setReplacing(false)}>
@@ -19653,7 +19897,7 @@
                <Button
                  variant="destructive"
                  disabled={busy}
-@@ -406,9 +387,7 @@
+@@ -406,9 +392,7 @@
                      setReplacing(false)
                    })
                  }
@@ -19666,6 +19910,19 @@
          </Dialog>
 --- a/apps/web/components/settings/connections.tsx
 +++ b/apps/web/components/settings/connections.tsx
+@@ -18,10 +18,10 @@
+   google: 'Google did not complete the sign-in. Try again.',
+   mcp: 'The sign-in did not complete. Try again.',
+   stripe_accounts:
+-    'Brigade connects one Stripe account at a time, live or a sandbox: on Stripe’s page, choose a single one. Connect again for another.',
++    'DD Bot connects one Stripe account at a time, live or a sandbox: on Stripe’s page, choose a single one. Connect again for another.',
+   github: 'GitHub did not complete the sign-in. Try again.',
+   github_requested:
+-    "Your request to install Brigade was sent to the GitHub organization's owners. Connect GitHub again once they approve it.",
++    "Your request to install DD Bot was sent to the GitHub organization's owners. Connect GitHub again once they approve it.",
+   github_not_yours:
+     'Your GitHub account cannot reach that installation. Sign in to GitHub as someone who can, and try again.',
+ }
 @@ -47,11 +47,11 @@
    }, [connected, error, desktop])
    return (
@@ -19676,7 +19933,7 @@
          {error
            ? (CONNECT_ERRORS[error] ?? `(${error})`)
 -          : 'You can close this tab and go back to Brigade.'}
-+          : "您可以关闭此标签并返回Brigade."}
++          : "您可以关闭此标签并返回 DD Bot."}
        </p>
      </div>
    )
@@ -19701,7 +19958,7 @@
 -                  every call goes through Brigade, which checks the teammate&apos;s access, asks a
 -                  person before changes when its policy says so, and logs the call.
 -                </p>
-+                  <span className="font-semibold text-accent-foreground">{"账户的密钥会加密到Brigade并且永远无法到达计算机:"}</span>{' '}{"每一个电话都经过Brigade检查队友的出入情况,在改变政策之前询问一个人,并记录通话情况。"}</p>
++                  <span className="font-semibold text-accent-foreground">{"账户的密钥会加密到 DD Bot 并且永远无法到达计算机:"}</span>{' '}{"每一个电话都经过 DD Bot 检查队友的出入情况,在改变政策之前询问一个人,并记录通话情况。"}</p>
                </div>
                {connected && (
                  <p className="flex items-center gap-2 rounded-lg bg-success/15 p-3 text-sm font-semibold text-success">
@@ -19908,7 +20165,7 @@
 -          Brigade tells you when something needs you, and otherwise stays quiet.
 -        </p>
 +        <h1 className="text-2xl font-extrabold tracking-tight">{"通知"}</h1>
-+        <p className="text-muted-foreground max-w-prose">{"Brigade告诉你什么时候需要你否则就保持沉默"}</p>
++        <p className="text-muted-foreground max-w-prose">{"需要你审批或答复时，DD Bot 会发来通知。"}</p>
        </header>
  
        <Card className="max-w-xl px-6 py-5">
@@ -19945,7 +20202,7 @@
 -            title="Auto-merge when ready"
 -            detail="Brigade merges a pull request once its teammate is done, its checks pass and no review is under way or asked for."
 +            title={"就绪后自动合并"}
-+            detail={"队友完成工作、所有检查通过，且没有待处理的审查请求时，Brigade 会自动合并拉取请求。"}
++            detail={"队友完成工作、所有检查通过，且没有待处理的审查请求时，DD Bot 会自动合并拉取请求。"}
              more={
 -              <>
 -                One that conflicts goes back to its teammate to resolve, and its reviewer looks
@@ -20235,7 +20492,7 @@
 -          counts, never what was said.
 -          {usage.data?.scope === 'mine' && ' You see what your own accounts spent.'}
 +        <h1 className="text-2xl font-extrabold tracking-tight">{"用量"}</h1>
-+        <p className="max-w-prose text-muted-foreground">{"你的克劳德和Codex订阅费花光了,为什么?Brigade只保留计数, 从来没有说过什么。"}{usage.data?.scope === 'mine' && " 你看你自己的账户花了多少钱"}
++        <p className="max-w-prose text-muted-foreground">{"查看 Claude 和 Codex 的用量统计。此页只显示计数。"}{usage.data?.scope === 'mine' && " 这里显示的是你自己的账号用量。"}
          </p>
          <div className="flex flex-wrap items-center justify-between gap-2">
            <Tabs value={String(days)} onValueChange={(v) => setDays(Number(v) as UsagePeriod)}>
@@ -20317,7 +20574,13 @@
          rows={data.byTeammate}
          total={total}
          name={(r) =>
-@@ -175,10 +165,10 @@
+@@ -170,15 +160,15 @@
+               <span className="truncate">{r.label}</span>
+             </span>
+           ) : (
+-            'Brigade itself'
++            'DD Bot 系统'
+           )
          }
        />
        {data.byMember.length > 0 && (
@@ -21660,8 +21923,8 @@
 -        </h2>
 -        <p className="max-w-prose text-sm text-muted-foreground">
 -          Built into Brigade and updated with it, so they can&apos;t be edited.{' '}
-+        <h2 id="builtin-skills" className="text-lg font-bold tracking-tight">{"Brigade属于自己的"}</h2>
-+        <p className="max-w-prose text-sm text-muted-foreground">{"已建为Brigade并用它更新,所以它们不能被编辑."}{' '}
++        <h2 id="builtin-skills" className="text-lg font-bold tracking-tight">{"DD Bot 属于自己的"}</h2>
++        <p className="max-w-prose text-sm text-muted-foreground">{"已建为 DD Bot 并用它更新,所以它们不能被编辑."}{' '}
            {admin
 -            ? 'You can turn off the one about filing project documents if your team has its own way.'
 -            : 'An owner or admin can turn off the one about filing project documents.'}
@@ -22006,7 +22269,7 @@
 +                <Button size="sm" variant="outline" onClick={() => void connect(kind)}>{"连接"}</Button>
                ) : (
 -                <span className="text-xs text-muted-foreground">Not set up on this Brigade</span>
-+                <span className="text-xs text-muted-foreground">{"没有设置在这个上面Brigade"}</span>
++                <span className="text-xs text-muted-foreground">{"没有设置在这个上面 DD Bot"}</span>
                )}
              </li>
            )
@@ -22613,6 +22876,15 @@
    if (item.bareName === 'theme_set') {
      const theme =
        typeof input.theme === 'string'
+@@ -44,7 +44,7 @@
+         : input.theme
+     label =
+       theme && typeof theme.name === 'string'
+-        ? `Restyled Brigade: ${theme.name}`
++        ? `Restyled DD Bot: ${theme.name}`
+         : input.id === 'none'
+           ? 'Took the theme off'
+           : `Wore ${typeof input.id === 'string' ? input.id : 'a theme'}`
 @@ -71,7 +71,7 @@
        <span className="min-w-0 truncate">{change.label}</span>
        {mine &&
@@ -23954,7 +24226,7 @@
 -      Updates from this thread have not reached Brigade since {when}. Its computer keeps sending
 -      them.
 -    </div>
-+    >{"此线索的更新尚未到达Brigade自此以来 "}{when}{"它的电脑一直发送它们。"}</div>
++    >{"此线索的更新尚未到达 DD Bot 自此以来 "}{when}{"它的电脑一直发送它们。"}</div>
    )
  }
  
@@ -25284,7 +25556,7 @@
 -                    <ExternalLink aria-hidden />
 -                    Open in a new tab, without Brigade
 -                  </a>
-+                    <ExternalLink aria-hidden />{"在新标签中打开,不Brigade"}</a>
++                    <ExternalLink aria-hidden />{"在新标签中打开,不 DD Bot"}</a>
                  </DropdownMenuItem>
                )}
                <DropdownMenuItem onSelect={() => setReload((n) => n + 1)}>
@@ -25664,7 +25936,15 @@
  }
 --- a/apps/web/components/usage-share.tsx
 +++ b/apps/web/components/usage-share.tsx
-@@ -72,16 +72,12 @@
+@@ -65,23 +65,19 @@
+     void copy()
+     const intent = new URL('https://x.com/intent/tweet')
+     intent.searchParams.set('text', cardText(data).post)
+-    intent.searchParams.set('url', 'https://www.brigade.lol')
++    intent.searchParams.set('url', 'https://github.com/ZDDDDD5/brigade')
+     window.open(intent, '_blank', 'noopener')
+   }
+
    return (
      <>
        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
@@ -25840,15 +26120,32 @@
  
 --- a/apps/web/lib/page-metadata.ts
 +++ b/apps/web/lib/page-metadata.ts
+@@ -1,6 +1,6 @@
+ import type { Metadata } from 'next'
+
+-export const SITE_URL = 'https://www.brigade.lol'
++export const SITE_URL = process.env.WEB_URL || 'http://127.0.0.1:3000'
+
+ // app/opengraph-image.png, named again on each page: a page that sets its own `openGraph`
+ // replaces the root's, image included (Next merges metadata shallowly).
 @@ -8,7 +8,7 @@
    url: '/opengraph-image.png',
    width: 1200,
    height: 630,
 -  alt: 'Brigade: AI teammates that run your whole company',
-+  alt: "Brigade: 管理你整个公司的AI队友",
++  alt: "DD Bot · 有事滴一下。",
  }
  
  /** Past this length, search results cut a description off mid-sentence. */
+@@ -39,7 +39,7 @@
+     title,
+     description,
+     alternates: { canonical: url },
+-    openGraph: { type: 'website', url, siteName: 'Brigade', title, description, images: [image] },
++    openGraph: { type: 'website', url, siteName: 'DD Bot', title, description, images: [image] },
+     twitter: { card: 'summary_large_image', title, description, images: [image] },
+   }
+ }
 --- a/apps/web/lib/pending-threads.ts
 +++ b/apps/web/lib/pending-threads.ts
 @@ -106,7 +106,7 @@
@@ -26138,3 +26435,362 @@
  
  /** The first Brigade.app that runs teammates on Windows: those before only show the dashboard. */
  export const WINDOWS_RUNNER_SINCE = '0.4.6'
+--- a/apps/web/app/s/layout.tsx
++++ b/apps/web/app/s/layout.tsx
+@@ -4,7 +4,7 @@
+
+ // Library files behind their public links: anyone with the address reads them, and no search
+ // engine lists them.
+-export const metadata: Metadata = { ...PRIVATE_PAGE, title: 'Shared with Brigade' }
++export const metadata: Metadata = { ...PRIVATE_PAGE, title: 'DD Bot 共享文件' }
+
+ export default function SharedLayout({ children }: { children: ReactNode }) {
+   return children
+--- a/apps/web/app/s/[token]/page.tsx
++++ b/apps/web/app/s/[token]/page.tsx
+@@ -13,7 +13,6 @@
+ import { Button } from '@/components/ui/button'
+ import { API_URL } from '@/lib/config'
+
+-const HOME = 'https://www.brigade.lol'
+
+ type State = { file: SharedFile } | { missing: true } | { error: string } | null
+
+@@ -130,13 +129,13 @@
+       <header className="flex shrink-0 flex-nowrap items-center gap-2 border-b px-3 py-2.5">
+         {bar ?? <span className="flex-1" />}
+         <a
+-          href={`${HOME}/?ref=shared-link`}
++          href="/about"
+           target="_blank"
+           rel="noopener"
+           className="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+         >
+           <BrigadeMark className="size-4" />
+-          <span className="max-sm:hidden">Made with Brigade</span>
++          <span className="max-sm:hidden">由 DD Bot 分享</span>
+         </a>
+       </header>
+       {children}
+--- a/apps/web/lib/compare.ts
++++ b/apps/web/lib/compare.ts
+@@ -44,10 +44,10 @@
+   what: 'An open-source app that gives your company a team of AI teammates, each one the official Claude Code or Codex with a job, its own computer, the Apps you give it and a shared memory.',
+   jobs: 'Support, marketing, sales and code, each teammate with one job.',
+   ai: 'Claude plans through Claude Code, ChatGPT plans through Codex, signed in with your own accounts. A model per teammate.',
+-  bill: 'Your own Claude or ChatGPT plan. Brigade never bills you for AI usage.',
++  bill: 'Your own Claude or ChatGPT plan. DD Bot never bills you for AI usage.',
+   control:
+     'For each teammate, you choose whether its writes to Apps (an email through Gmail, a change in Stripe, a merge on GitHub) go on their own or wait for your yes, and each mailbox can be set to approve every email. Every request lands in one Needs you list, also on your phone. Commands and files on its own computer don’t ask.',
+-  runs: 'Free on your own computer (Mac, Windows or Linux). Brigade Cloud gives teammates a computer of their own that keeps working when yours is off.',
++  runs: 'Free on your own computer (Mac, Windows or Linux). 云电脑 gives teammates a computer of their own that keeps working when yours is off.',
+   open: 'Yes, MIT. You can read every line and host it yourself.',
+   price:
+     'Free on your own computer. Cloud: from $15 a month per workspace (Starter, 100 hours) to $99 (Max, no hour limit). AI usage is on your own plan.',
+@@ -70,7 +70,7 @@
+     about:
+       'OpenClaw is an open-source AI assistant you install and run on your own machine. It works through chat apps such as WhatsApp or Telegram, handles personal tasks (inbox, calendar, errands) and can run one agent per persona.',
+     answer:
+-      'OpenClaw is a powerful personal assistant that you install, run and fix yourself, and that lives in a chat app. Brigade is a team: each teammate has one job, its own Apps and memory, and every decision that needs you lands in one list. Since April 4, 2026, Claude subscription limits no longer cover third-party harnesses like OpenClaw (they draw on paid extra usage instead). Brigade starts the official Claude Code and Codex, signed in with your own accounts.',
++      'OpenClaw is a powerful personal assistant that you install, run and fix yourself, and that lives in a chat app. DD Bot is a team: each teammate has one job, its own Apps and memory, and every decision that needs you lands in one list. Since April 4, 2026, Claude subscription limits no longer cover third-party harnesses like OpenClaw (they draw on paid extra usage instead). DD Bot starts the official Claude Code and Codex, signed in with your own accounts.',
+     rows: [
+       row(
+         'What it is',
+@@ -84,13 +84,13 @@
+       ),
+       row(
+         'Claude plan',
+-        'Works: Brigade runs the official Claude Code on your login.',
++        'Works: DD Bot runs the official Claude Code on your login.',
+         'Since April 4, 2026, a Claude subscription no longer covers it: usage is billed as extra usage, or through an API key.',
+         'no',
+       ),
+       row(
+         'Where you talk to it',
+-        'Brigade’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
++        'DD Bot’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
+         'Chat apps such as WhatsApp, Telegram or Slack.',
+       ),
+       row(
+@@ -141,7 +141,7 @@
+     about:
+       'Grok Bot is xAI’s product for AI teammates. Each Bot has a job and its own cloud computer, signs in to your tools, works in Slack, Microsoft Teams and video calls, runs routines and can be taught a task by watching it done once. It came out of beta as Grok Bot 1.0 on November 2, 2026, and is sold with Grok’s Premium, Super and Ultra plans.',
+     answer:
+-      'Grok Bot and Brigade share an idea: AI teammates with jobs, a computer of their own and a memory of how your team works. The difference is the AI underneath. Grok Bot is locked to xAI’s Grok models and sold as a Grok subscription. Brigade runs the official Claude Code and Codex, so your teammates work with Anthropic’s and OpenAI’s models, on the Claude or ChatGPT plan you already pay for, they write and ship code, and the whole product is open source.',
++      'Grok Bot and DD Bot share an idea: AI teammates with jobs, a computer of their own and a memory of how your team works. The difference is the AI underneath. Grok Bot is locked to xAI’s Grok models and sold as a Grok subscription. DD Bot runs the official Claude Code and Codex, so your teammates work with Anthropic’s and OpenAI’s models, on the Claude or ChatGPT plan you already pay for, they write and ship code, and the whole product is open source.',
+     rows: [
+       row(
+         'What it is',
+@@ -173,7 +173,7 @@
+       ),
+       row(
+         'Where you talk to it',
+-        'Brigade’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
++        'DD Bot’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
+         'Its desktop and iOS apps, Slack, Microsoft Teams, and Google Meet, Zoom or Teams calls.',
+       ),
+       row('Open source', BRIGADE.open, 'No.', 'no'),
+@@ -204,7 +204,7 @@
+     about:
+       'Perplexity Teammates are agents that take on ongoing work (growth campaigns, bug triage, metrics, market research, support) inside Perplexity Computer. Each one runs in its own cloud environment that keeps working when your computer is closed, keeps its project’s goals, history and files between runs, connects to tools such as Slack, GitHub and Gmail, hands work to other teammates, and sends progress updates and approval requests. They launched on the web on November 4, 2026, reached the Mac app on November 13, and are available only to Perplexity Max subscribers.',
+     answer:
+-      'Perplexity Teammates and Brigade share an idea: AI teammates that own ongoing work, on a computer of their own, and come back to you for approval. The differences are who pays for the AI and what you can see. Teammates come only with Perplexity Max, at $200 a month per person, on Perplexity’s models and infrastructure. Brigade runs the official Claude Code and Codex, signed in with your own accounts, so the Claude or ChatGPT plan you already pay for does the work; it is open source, free on your own computer, and your whole team works in the same threads.',
++      'Perplexity Teammates and DD Bot share an idea: AI teammates that own ongoing work, on a computer of their own, and come back to you for approval. The differences are who pays for the AI and what you can see. Teammates come only with Perplexity Max, at $200 a month per person, on Perplexity’s models and infrastructure. DD Bot runs the official Claude Code and Codex, signed in with your own accounts, so the Claude or ChatGPT plan you already pay for does the work; it is open source, free on your own computer, and your whole team works in the same threads.',
+     rows: [
+       row(
+         'What it is',
+@@ -237,7 +237,7 @@
+       ),
+       row(
+         'Where you talk to it',
+-        'Brigade’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
++        'DD Bot’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
+         'Perplexity on the web and the Mac app, and Slack channels you add it to; iOS coming.',
+       ),
+       row(
+@@ -285,7 +285,7 @@
+     about:
+       'Rakazo is an open-source (Apache-2.0) platform for AI bots that each take on a job, such as sorting email or researching sales prospects, with a computer, Apps, memory, routines and approvals. You reach them from its web, desktop, iOS and Android apps or from chat apps. Its bots run on Rakazo’s own agent loop (Pi) with the model you connect. You can host it yourself, or use Rakazo Cloud (in beta), whose plans cost $15, $49 or $99 a month with 25, 100 or 200 computer hours.',
+     answer:
+-      'Rakazo and Brigade share an idea: open-source AI teammates with jobs, a computer and memory. The difference is what does the work. Rakazo runs its own agent loop on the server, with models paid through API keys or a ChatGPT plan; its own docs say Anthropic’s rules don’t let it use a Claude subscription, so Claude means paying per token. Brigade starts the official Claude Code and Codex, signed in with your own Claude or ChatGPT plan, so the Claude Max you already pay for does the work. And Brigade Cloud is one flat price with no allowance of computer hours, where Rakazo’s hosted plans stop work on the computer once the month’s hours are used up.',
++      'Rakazo and DD Bot share an idea: open-source AI teammates with jobs, a computer and memory. The difference is what does the work. Rakazo runs its own agent loop on the server, with models paid through API keys or a ChatGPT plan; its own docs say Anthropic’s rules don’t let it use a Claude subscription, so Claude means paying per token. DD Bot starts the official Claude Code and Codex, signed in with your own Claude or ChatGPT plan, so the Claude Max you already pay for does the work. And 云电脑 is one flat price with no allowance of computer hours, where Rakazo’s hosted plans stop work on the computer once the month’s hours are used up.',
+     rows: [
+       row(
+         'What it is',
+@@ -299,13 +299,13 @@
+       ),
+       row(
+         'Claude plan',
+-        'Works: Brigade runs the official Claude Code on your login.',
++        'Works: DD Bot runs the official Claude Code on your login.',
+         'Not covered: its docs ask for an Anthropic API key and advise against the Claude sign-in it offers, which Anthropic’s rules forbid.',
+         'no',
+       ),
+       row(
+         'ChatGPT plan',
+-        'Works: Brigade runs the official Codex on your login.',
++        'Works: DD Bot runs the official Codex on your login.',
+         'Works, through ChatGPT sign-in.',
+         'yes',
+       ),
+@@ -316,7 +316,7 @@
+       ),
+       row(
+         'Computer time',
+-        'No allowance of hours on Brigade Cloud: its computer sleeps when idle and wakes on the next message, routine or trigger.',
++        'No allowance of hours on 云电脑: its computer sleeps when idle and wakes on the next message, routine or trigger.',
+         'Counted in hours; once a month’s hours are used up, work that needs the computer stops until you upgrade or the plan renews.',
+         'partly',
+       ),
+@@ -328,7 +328,7 @@
+       ),
+       row(
+         'Where you talk to it',
+-        'Brigade’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
++        'DD Bot’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
+         'Web, desktop, iOS and Android apps, and chat apps such as Slack; WhatsApp, Telegram and iMessage only when you host it yourself.',
+       ),
+       row('Open source', BRIGADE.open, 'Yes, Apache-2.0.', 'yes'),
+@@ -377,7 +377,7 @@
+     about:
+       'Hermes Agent is Nous Research’s open-source (MIT) agent, “the agent that grows with you”: it writes skills from experience, keeps a memory of you across sessions, runs scheduled jobs, and talks to you from Telegram, Discord, Slack, WhatsApp, Signal or email while it works on your machine, a server or a cloud sandbox. Profiles run several separate agents side by side, each with its own memory, skills and chat bot. It works with any model, from Nous Portal and OpenRouter to local ones, and Nous sells hosted plans from $20 a month.',
+     answer:
+-      'Hermes Agent is a strong agent that you install, configure and run yourself, and its profiles let you run several separate agents, each with its own memory. Brigade is a team that works together: each teammate has one job and its own Apps, they share the workspace’s memory, every decision that needs you lands in one list, and your colleagues work in the same threads. The AI bill differs too: Hermes’s own docs say a Claude Max login draws only on purchased extra usage, and Claude Pro can’t be used at all. Brigade starts the official Claude Code and Codex, signed in with your own accounts, so your plan’s included usage does the work.',
++      'Hermes Agent is a strong agent that you install, configure and run yourself, and its profiles let you run several separate agents, each with its own memory. DD Bot is a team that works together: each teammate has one job and its own Apps, they share the workspace’s memory, every decision that needs you lands in one list, and your colleagues work in the same threads. The AI bill differs too: Hermes’s own docs say a Claude Max login draws only on purchased extra usage, and Claude Pro can’t be used at all. DD Bot starts the official Claude Code and Codex, signed in with your own accounts, so your plan’s included usage does the work.',
+     rows: [
+       row(
+         'What it is',
+@@ -386,7 +386,7 @@
+       ),
+       row(
+         'Claude plan',
+-        'Works: Brigade runs the official Claude Code on your login.',
++        'Works: DD Bot runs the official Claude Code on your login.',
+         'Max only through purchased extra usage, never the plan’s included usage; Pro can’t be used, so an API key instead.',
+         'no',
+       ),
+@@ -409,7 +409,7 @@
+       ),
+       row(
+         'Where you talk to it',
+-        'Brigade’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
++        'DD Bot’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
+         'Its terminal, a desktop app, and chat apps such as Telegram, Slack and WhatsApp.',
+       ),
+       row(
+@@ -462,7 +462,7 @@
+     about:
+       'Claude Duet is an Anthropic app, released as a research preview on October 21, 2026, where Claude works as a proactive agent: it brings you what needs your attention, does tasks on its own cloud computer, sends a morning brief, and asks before it sends messages, pays, signs or deletes anything. It runs on Claude Opus 5.5, is included in Claude’s Pro, Max and Ultra plans, and opened by waitlist to US subscribers, on iOS, Android and claude.ai.',
+     answer:
+-      'Claude Duet is one proactive agent for one person. Brigade gives your whole company a team: several teammates at once, each with its own job, Apps and memory, your colleagues in the same threads, and every decision in one shared list. Brigade runs Claude through the official Claude Code and GPT through Codex, so you pick a model per teammate; its teammates write, test and ship code with pull requests; and anyone can start today, not only by waitlist in the US.',
++      'Claude Duet is one proactive agent for one person. DD Bot gives your whole company a team: several teammates at once, each with its own job, Apps and memory, your colleagues in the same threads, and every decision in one shared list. DD Bot runs Claude through the official Claude Code and GPT through Codex, so you pick a model per teammate; its teammates write, test and ship code with pull requests; and anyone can start today, not only by waitlist in the US.',
+     rows: [
+       row(
+         'What it is',
+@@ -541,7 +541,7 @@
+     about:
+       'Muse is Meta’s personal AI agent, launched on September 8, 2026 as “AI that gets it done for you”. It works on a persistent cloud computer with a browser, remembers across conversations, follows up on a schedule, checks with you before important actions such as sending an email or making a purchase, and connects to apps such as email, calendar, Instagram, Shopify, Slack and Stripe. It runs on Meta’s Muse Spark model, in its iOS, Android, web and Mac apps and in WhatsApp, free with a usage limit or at $20 or $100 a month.',
+     answer:
+-      'Muse is one personal agent per person, built on Meta’s own model and sold as Meta’s own plans. Brigade gives your company a team: several teammates at once, each with its own job, Apps and memory, your colleagues in the same threads, and every decision in one shared list. Brigade runs the official Claude Code and Codex on the Claude or ChatGPT plan you already pay for, its teammates write and ship your code, and it is open source.',
++      'Muse is one personal agent per person, built on Meta’s own model and sold as Meta’s own plans. DD Bot gives your company a team: several teammates at once, each with its own job, Apps and memory, your colleagues in the same threads, and every decision in one shared list. DD Bot runs the official Claude Code and Codex on the Claude or ChatGPT plan you already pay for, its teammates write and ship your code, and it is open source.',
+     rows: [
+       row(
+         'What it is',
+@@ -590,7 +590,7 @@
+       ),
+       row(
+         'Where you talk to it',
+-        'Brigade’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
++        'DD Bot’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
+         'Its iOS, Android, web and Mac apps, and WhatsApp.',
+       ),
+       row('Open source', BRIGADE.open, 'No.', 'no'),
+@@ -635,7 +635,7 @@
+     about:
+       'dots are OpenAI’s always-on agents inside ChatGPT, announced on September 29, 2026. Each dot has its own cloud computer and browser, learns from feedback, runs scheduled checks, can build and test fixes and bring back pull requests, and works in ChatGPT, Slack and Teams. Each member gets one personal dot with ChatGPT Pro (rolling out outside the EEA, Switzerland and the UK) or Business Premium, and with Enterprise and Edu plans. It runs on OpenAI’s GPT-6 models.',
+     answer:
+-      'A dot is one always-on agent per person, inside ChatGPT. Brigade gives your company a team: several teammates at once, each with its own job, Apps and memory, your colleagues in the same threads, and every decision in one shared list. Brigade runs Codex on your ChatGPT plan and Claude Code on your Claude plan, side by side, so you pick a model per teammate. It is free on your own computer, and open source.',
++      'A dot is one always-on agent per person, inside ChatGPT. DD Bot gives your company a team: several teammates at once, each with its own job, Apps and memory, your colleagues in the same threads, and every decision in one shared list. DD Bot runs Codex on your ChatGPT plan and Claude Code on your Claude plan, side by side, so you pick a model per teammate. It is free on your own computer, and open source.',
+     rows: [
+       row(
+         'What it is',
+@@ -679,7 +679,7 @@
+       ),
+       row(
+         'Where you talk to it',
+-        'Brigade’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
++        'DD Bot’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
+         'ChatGPT on desktop, web and mobile, Slack and Teams.',
+       ),
+       row('Open source', BRIGADE.open, 'No.', 'no'),
+@@ -722,7 +722,7 @@
+     about:
+       'Instinct, from Spear Street Technology, describes itself as “a personal assistant that understands what you’re working on and what’s important to you”. You text or call it, and it uses a phone and a computer to run errands such as ordering groceries or booking a train. When we checked, access was reported as invite-only, its terms mentioned a waitlist, and it published no prices.',
+     answer:
+-      'Instinct is a personal assistant for one person’s errands, reached by text or phone. Brigade is a team for your company: support, marketing, sales and code, each teammate with its own job, Apps and memory, and your team in the same threads. Brigade runs the official Claude Code and Codex on your own Claude or ChatGPT plan, the App actions you choose wait for your yes, and you can sign up today and read every line of its code.',
++      'Instinct is a personal assistant for one person’s errands, reached by text or phone. DD Bot is a team for your company: support, marketing, sales and code, each teammate with its own job, Apps and memory, and your team in the same threads. DD Bot runs the official Claude Code and Codex on your own Claude or ChatGPT plan, the App actions you choose wait for your yes, and you can sign up today and read every line of its code.',
+     rows: [
+       row(
+         'What it is',
+@@ -788,7 +788,7 @@
+     about:
+       'Hark Pro, from Hark Labs, launched on October 6, 2026 as a personal AI that runs your life from one conversation: email, errands, food orders, scheduled tasks and reminders, with memory and Apps such as Google, Outlook and Spotify. Its Handoff agent (a research preview) works on a virtual computer of its own. It runs on Hark’s own models and third-party ones, on the web, iOS and Android, free or at $20 or $100 a month for more usage.',
+     answer:
+-      'Hark is a personal AI for one person’s life. Brigade is a team for your company: support, marketing, sales and code, each teammate with its own job, Apps and memory, and your team in the same threads. Brigade runs the official Claude Code and Codex on the Claude or ChatGPT plan you already pay for instead of another usage plan, its teammates write and ship code, and it is open source.',
++      'Hark is a personal AI for one person’s life. DD Bot is a team for your company: support, marketing, sales and code, each teammate with its own job, Apps and memory, and your team in the same threads. DD Bot runs the official Claude Code and Codex on the Claude or ChatGPT plan you already pay for instead of another usage plan, its teammates write and ship code, and it is open source.',
+     rows: [
+       row(
+         'What it is',
+@@ -825,7 +825,7 @@
+       ),
+       row(
+         'Where you talk to it',
+-        'Brigade’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
++        'DD Bot’s own app (web, or installed on your phone with push notifications), and with Cloud an email address per teammate.',
+         'Its web, iOS and Android apps.',
+       ),
+       row('Open source', BRIGADE.open, 'No.', 'no'),
+@@ -867,7 +867,7 @@
+     about:
+       'Claude Cowork is Anthropic’s agent for work beyond code, launched in January 2026 as “Claude Code for the rest of your work”. Since September 2026 it is part of the Claude app itself (“Claude Cowork is now just Claude”): Claude works across your files and tools toward a goal, in cloud sessions that carry on after you close your laptop, runs scheduled tasks, and asks before acting by default. It comes with Claude’s paid plans (Pro, Max, Ultra, Team and Enterprise) and draws on their usage limits.',
+     answer:
+-      'Cowork made Claude an agent for everyday work, for one person and their own tasks. Brigade makes Claude Code and Codex a team for your company: several teammates at once, each with its own job, Apps, memory and rules, triggers that start them on their own, your colleagues in the same threads, and every decision that needs you in one shared list. It runs on the same Claude plan, adds your ChatGPT plan beside it, and is open source.',
++      'Cowork made Claude an agent for everyday work, for one person and their own tasks. DD Bot makes Claude Code and Codex a team for your company: several teammates at once, each with its own job, Apps, memory and rules, triggers that start them on their own, your colleagues in the same threads, and every decision that needs you in one shared list. It runs on the same Claude plan, adds your ChatGPT plan beside it, and is open source.',
+     rows: [
+       row(
+         'What it is',
+@@ -952,7 +952,7 @@
+     about:
+       'Manus is an AI agent from Butterfly Effect, a Singapore company. You give it a goal and it works in its own cloud computer to deliver research, slides, websites and apps, with scheduled tasks, automations and a team plan with shared projects. It picks the model for each step and bills in Manus credits: free with 300 credits a day, Pro at $20 a month (4,000 credits), Max at $200 a month (40,000 credits), and Team at $20 a seat.',
+     answer:
+-      'Manus is a capable general agent: you hand it a goal and it delivers, paid in credits on top of any AI plan you already have. Brigade gives your company a team: each teammate has one job, its own Apps, memory and rules, and the App actions you choose wait for your yes in one Needs you list. It runs the official Claude Code and Codex on the Claude or ChatGPT plan you already pay for, so there is no credit meter, and it is open source.',
++      'Manus is a capable general agent: you hand it a goal and it delivers, paid in credits on top of any AI plan you already have. DD Bot gives your company a team: each teammate has one job, its own Apps, memory and rules, and the App actions you choose wait for your yes in one Needs you list. It runs the official Claude Code and Codex on the Claude or ChatGPT plan you already pay for, so there is no credit meter, and it is open source.',
+     rows: [
+       row(
+         'What it is',
+@@ -1025,7 +1025,7 @@
+     about:
+       'Relevance AI, based in San Francisco and Sydney, calls itself “the home of the AI Workforce”: a hosted platform where companies build agents for sales, support and operations, with tools, triggers (a schedule, a new email, a Slack message, a webhook), human approvals and over 2,000 integrations. Its pricing page lists one Enterprise plan, through sales; usage is metered in Actions and Vendor Credits, with models such as Claude, GPT and Gemini, or your own API key.',
+     answer:
+-      'Relevance AI is built for enterprises that run an AI workforce with a vendor’s team behind it, metered per action and per model credit. Brigade gives any company a team you can start today: each teammate is the official Claude Code or Codex with a job, its own computer, Apps and memory. It runs on the Claude or ChatGPT plan you already pay for, writes and ships code too, and is open source and free on your own computer.',
++      'Relevance AI is built for enterprises that run an AI workforce with a vendor’s team behind it, metered per action and per model credit. DD Bot gives any company a team you can start today: each teammate is the official Claude Code or Codex with a job, its own computer, Apps and memory. It runs on the Claude or ChatGPT plan you already pay for, writes and ships code too, and is open source and free on your own computer.',
+     rows: [
+       row(
+         'What it is',
+@@ -1093,7 +1093,7 @@
+     about:
+       'Paperclip is an open-source (MIT), self-hosted platform that organizes AI agents such as Claude Code, Codex or OpenClaw into a company, with an org chart, goals, budgets, tickets and governance. You start it yourself (it runs with npx); a hosted version was on a waitlist when we checked.',
+     answer:
+-      'Paperclip and Brigade share an idea: a company of agents, open source. Paperclip has you govern like a board (hires, budgets, pausing agents) on a server you run. Brigade is hosted or self-hosted, you can approve the actions themselves (the email before it goes, the change in Stripe), and your team works in the same threads.',
++      'Paperclip and DD Bot share an idea: a company of agents, open source. Paperclip has you govern like a board (hires, budgets, pausing agents) on a server you run. DD Bot is hosted or self-hosted, you can approve the actions themselves (the email before it goes, the change in Stripe), and your team works in the same threads.',
+     rows: [
+       row(
+         'What it is',
+@@ -1152,7 +1152,7 @@
+     about:
+       'Lindy is a hosted platform for building AI agents and assistants for business workflows such as email, meetings, sales and support. Its paid plans are billed per user and metered in credits.',
+     answer:
+-      'Lindy is polished and hosted, but every task spends its credits, on top of any AI plan you already have, and its code is closed. Brigade runs the official Claude Code and Codex on your own Claude or ChatGPT plan, so there is no second AI bill, the same teammates also write and ship code, and the whole product is open source.',
++      'Lindy is polished and hosted, but every task spends its credits, on top of any AI plan you already have, and its code is closed. DD Bot runs the official Claude Code and Codex on your own Claude or ChatGPT plan, so there is no second AI bill, the same teammates also write and ship code, and the whole product is open source.',
+     rows: [
+       row(
+         'What it is',
+@@ -1207,7 +1207,7 @@
+     about:
+       'Sintra sells a bundle of preset "AI employees" (helpers for marketing, social media, support, sales and more) on a monthly plan with a monthly credit allowance.',
+     answer:
+-      'Sintra gives you ready-made helpers with fixed roles and a monthly credit allowance. In Brigade you give each teammate the job, Apps and rules you want, it works on your own Claude or ChatGPT plan, it can also write code, and the App actions you choose wait for your yes. Brigade is open source.',
++      'Sintra gives you ready-made helpers with fixed roles and a monthly credit allowance. In DD Bot you give each teammate the job, Apps and rules you want, it works on your own Claude or ChatGPT plan, it can also write code, and the App actions you choose wait for your yes. DD Bot is open source.',
+     rows: [
+       row('What it is', BRIGADE.what, 'A bundle of preset AI helpers with fixed roles.'),
+       row(
+@@ -1261,7 +1261,7 @@
+     about:
+       'Polsia is a hosted platform whose agents plan, build, market and operate a business on their own, on a nightly cycle with a report in the morning. It is most often reported at $49 a month plus 20% of the revenue it brings, though its pricing changed several times in 2026.',
+     answer:
+-      'Polsia runs on its own and reports in the morning; you pay it a share of revenue on top of a subscription. Brigade works alongside you: teammates start on their own (an email, a failed payment, a schedule), and the App actions you choose wait for your yes. It runs on your own Claude or ChatGPT plan, takes no share of revenue, and is open source.',
++      'Polsia runs on its own and reports in the morning; you pay it a share of revenue on top of a subscription. DD Bot works alongside you: teammates start on their own (an email, a failed payment, a schedule), and the App actions you choose wait for your yes. It runs on your own Claude or ChatGPT plan, takes no share of revenue, and is open source.',
+     rows: [
+       row('What it is', BRIGADE.what, 'A hosted platform that operates a business autonomously.'),
+       row(
+@@ -1308,7 +1308,7 @@
+     about:
+       'Claude Code (Anthropic) and Codex (OpenAI) are coding agents that run in a terminal, an editor or their own desktop apps, each on its own provider’s plan, with several sessions side by side.',
+     answer:
+-      'Brigade does not replace Claude Code or Codex: each Brigade teammate is one of them, signed in with your account. What Brigade adds is the team around them: a job per teammate, its own computer and Apps, shared memory and skills, triggers and schedules, and one Needs you list for every decision, shared with the people you work with. Use both plans in one place, and stack several accounts of a provider so a teammate carries on when one hits its limit.',
++      'DD Bot does not replace Claude Code or Codex: each DD Bot teammate is one of them, signed in with your account. What DD Bot adds is the team around them: a job per teammate, its own computer and Apps, shared memory and skills, triggers and schedules, and one Needs you list for every decision, shared with the people you work with. Use both plans in one place, and stack several accounts of a provider so a teammate carries on when one hits its limit.',
+     rows: [
+       row('What it is', BRIGADE.what, 'An AI coding agent, with several sessions side by side.'),
+       row('Jobs it covers', BRIGADE.jobs, 'Code first; also general tasks on your computer.'),
+--- a/apps/web/lib/guest.ts
++++ b/apps/web/lib/guest.ts
+@@ -47,7 +47,7 @@
+     method: 'POST',
+     body: { ...(source && { signupSource: source }), ...(name && { name }) },
+   })
+-  if (started.error) throw new Error(started.error.message ?? 'Could not start Brigade')
++  if (started.error) throw new Error(started.error.message ?? 'Could not start DD Bot')
+   markSignedIn()
+   const made = await authClient.organization.create({ name: FIRST_WORKSPACE, slug: slug() })
+   if (made.error) throw new Error(made.error.message ?? 'Could not make your workspace')
+--- a/apps/web/lib/usage-card.ts
++++ b/apps/web/lib/usage-card.ts
+@@ -90,6 +90,6 @@
+     title: PERIOD_TITLES[data.days],
+     total: `${total} tokens`,
+     rise: rise(data.totals, data.previous),
+-    post: `${total} tokens in the ${PERIOD_TITLES[data.days].toLowerCase()} with my AI teammates on Brigade`,
++    post: `${total} tokens in the ${PERIOD_TITLES[data.days].toLowerCase()} with my AI teammates on DD Bot`,
+   }
+ }
+--- a/apps/web/lib/usage-card-image.ts
++++ b/apps/web/lib/usage-card-image.ts
+@@ -142,7 +142,7 @@
+   ctx.restore()
+   ctx.fillStyle = theme.mutedForeground
+   ctx.font = font(600, 24)
+-  ctx.fillText('Brigade.lol', PAD + 46, HEIGHT - PAD - 4)
++  ctx.fillText('DD Bot', PAD + 46, HEIGHT - PAD - 4)
+
+   return new Promise((resolve, reject) =>
+     canvas.toBlob(

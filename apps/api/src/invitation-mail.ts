@@ -23,12 +23,12 @@ export function invitationMail(input: {
       ? ''
       : ` as ${input.role === 'owner' ? 'an owner' : input.role === 'admin' ? 'an admin' : 'a viewer, who can look but not change anything'}`
   return {
-    from: `Brigade <${addressOf('noreply')}>`,
+    from: `DD Bot <${addressOf('noreply')}>`,
     to: [input.email],
     reply_to: [input.inviter.email],
-    subject: `${inviter} invited you to ${input.organization} on Brigade`,
+    subject: `${inviter} invited you to ${input.organization} on DD Bot`,
     text: [
-      `${inviter} (${input.inviter.email}) invited you to join ${input.organization} on Brigade${as}.`,
+      `${inviter} (${input.inviter.email}) invited you to join ${input.organization} on DD Bot${as}.`,
       '',
       `Join: ${invitationLink(input.id)}`,
       '',

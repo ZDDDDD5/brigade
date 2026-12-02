@@ -2,6 +2,14 @@
 
 **有事滴一下。**
 
+## 2026-12-02 · 本机版统一使用 DD Bot 名称
+
+打开本机首页会直接进入工作台。登录、首次设置、设置菜单、共享文件页和通知统一使用 DD Bot 名称。侧栏菜单新增「关于 DD Bot 与使用说明」，里面有本机运行方式、更新记录和开源出处。
+
+总管与队友回答产品相关问题时，会优先核对这套部署和本仓库的说明。Mac 已安装本地版时，可从工作台直接配对；连接其他 Mac 或 Linux 电脑时可生成一次性配对命令。
+
+Mac 电脑操作组件使用新显示名 **DD Bot Computer Use**。更新沿用现有数据库、工作区和配对信息。macOS 可能要求为重新签名的组件再次确认辅助功能或屏幕录制权限。Git 仓库继续使用 `ZDDDDD5/brigade`。
+
 ## 2026-12-02 · 本地版依赖安全更新
 
 本地 API 和执行程序的 WebSocket 库 `ws` 已从 8.22.0 升至 8.23.1，修复了异常连接可能耗尽内存、导致服务退出的问题。协作服务的开发运行环境也使用 8.23.1。
@@ -16,9 +24,9 @@
 
 macOS 14 及以上版本安装 DD Bot 时，会一并安装电脑操作组件。原对话里遇到过“请安装 Brigade.app”的用户，升级后可以直接请队友重试。macOS 13 仍支持聊天和派任务。
 
-首次使用电脑操作时，macOS 会请求授权。在「系统设置 → 隐私与安全性」中，为 **Brigade Computer Use** 打开「辅助功能」（读取界面、点击和输入）和「屏幕与系统音频录制」（查看屏幕）。工作时可以点屏幕上的 Stop 停止本轮操作。
+首次使用电脑操作时，macOS 会请求授权。在「系统设置 → 隐私与安全性」中，为 **DD Bot Computer Use**（旧版本显示为 Brigade Computer Use） 打开「辅助功能」（读取界面、点击和输入）和「屏幕与系统音频录制」（查看屏幕）。工作时可以点屏幕上的 Stop 停止本轮操作。
 
-执行程序会在系统和用户的「应用程序」目录查找 DD Bot。如果把 DD Bot 安装在其他目录，可以为执行程序设置 `BRIGADE_COMPUTER_USE_APP`，指向该应用包内的 `Contents/Helpers/Brigade Computer Use.app`。
+执行程序会在系统和用户的「应用程序」目录查找 DD Bot。如果把 DD Bot 安装在其他目录，可以为执行程序设置 `BRIGADE_COMPUTER_USE_APP`，指向该应用包内的 `Contents/Helpers/DD Bot Computer Use.app`。
 
 ## 2026-12-01 · 分开 DD Bot 和 Codex 的聊天记录
 
@@ -90,7 +98,7 @@ corepack pnpm build:zh
 corepack pnpm --filter @brigade/api exec prisma migrate deploy
 ```
 
-API 按现有方式读取 `apps/api/.env`。迁移 `20261125120000_team_rooms` 新增群表、任务关联和个人布局字段。升级后重启 API 和 Runner，把原 Web 启动命令替换为 `node scripts/zh-cn/start.mjs`。中文 Web 默认监听 `127.0.0.1:3002`，构建默认使用同源网关 `http://127.0.0.1:3000`。不同部署在**构建时**设置 `NEXT_PUBLIC_API_URL`，在**启动时**设置 `PORT`。API 的 `WEB_URL` 应包含浏览器实际访问的地址。首次配置自部署所需组件请参见 [Brigade 本地安装指南](../README.md#run-it-locally)。
+API 按现有方式读取 `apps/api/.env`。迁移 `20261125120000_team_rooms` 新增群表、任务关联和个人布局字段。升级后重启 API 和 Runner，把原 Web 启动命令替换为 `node scripts/zh-cn/start.mjs`。中文 Web 默认监听 `127.0.0.1:3002`，构建默认使用同源网关 `http://127.0.0.1:3000`。不同部署在**构建时**设置 `NEXT_PUBLIC_API_URL`，在**启动时**设置 `PORT`。API 的 `WEB_URL` 应包含浏览器实际访问的地址。首次配置自部署所需组件请参见 [本地开发指南](development.md)。
 
 英文工作台和中文补丁分别保存在 `apps/web` 和 `scripts/zh-cn/workbench.patch`。构建脚本从 Git 跟踪的文件制作独立副本并应用补丁。上游修改了补丁依赖的英文段落时，构建会报告具体文件和补丁位置；在合并上游时也应检查新页面的英文文案。只有 Next.js 构建成功后才会切换 `.brigade-build/current`。回退时可重新指向上一个中文构建并重启 Web，API 和 Runner 可切回上一版；保留新增数据库表和字段即可保留群资料。
 

@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { createConnection } from 'node:net'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
@@ -55,6 +55,9 @@ export function computerUseApp(platform = process.platform): string | undefined 
   if (platform !== 'darwin') return
   const candidates = [
     process.env.BRIGADE_COMPUTER_USE_APP,
+    '/Applications/DD Bot.app/Contents/Helpers/DD Bot Computer Use.app',
+    join(homedir(), 'Applications/DD Bot.app/Contents/Helpers/DD Bot Computer Use.app'),
+    // Earlier DD Bot installs shipped the same helper under its upstream name.
     join('/Applications/DD Bot.app/Contents/Helpers', COMPUTER_USE_APP),
     join(homedir(), 'Applications/DD Bot.app/Contents/Helpers', COMPUTER_USE_APP),
     join('/Applications/Brigade.app/Contents/Resources', COMPUTER_USE_APP),
@@ -175,7 +178,7 @@ export class ComputerUseClient {
           return
         } catch (error) {
           if (Date.now() > until)
-            throw new Error(`${COMPUTER_USE_APP} did not start: ${(error as Error).message}`)
+            throw new Error(`${basename(this.app)} did not start: ${(error as Error).message}`)
           await new Promise((resolve) => setTimeout(resolve, 250))
         }
       }
@@ -205,7 +208,7 @@ export class ComputerUseClient {
       }
       const aborted = () => finish(new Error('aborted'))
       const timer = setTimeout(
-        () => finish(new Error(`${COMPUTER_USE_APP} did not answer ${method} in time`)),
+        () => finish(new Error(`${basename(this.app)} did not answer ${method} in time`)),
         wait,
       )
       signal?.addEventListener('abort', aborted, { once: true })
@@ -219,7 +222,7 @@ export class ComputerUseClient {
         try {
           reply = JSON.parse(buffer.slice(0, newline))
         } catch {
-          return finish(new Error(`${COMPUTER_USE_APP} sent an unreadable reply`))
+          return finish(new Error(`${basename(this.app)} sent an unreadable reply`))
         }
         if (reply.ok) finish(undefined, reply.result)
         else

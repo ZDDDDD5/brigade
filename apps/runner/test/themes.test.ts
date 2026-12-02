@@ -30,9 +30,9 @@ const text = (s: ThreadSpec) =>
   )
 
 test('a person with themes is told when to restyle Brigade; nobody else is', () => {
-  assert.match(text(spec(true)), /## Brigade themes\n\n.*`theme_set`/)
-  assert.doesNotMatch(text(spec(false)), /## Brigade themes/)
-  assert.doesNotMatch(text(spec(true, 'trigger')), /## Brigade themes/)
+  assert.match(text(spec(true)), /## DD Bot themes\n\n.*`theme_set`/)
+  assert.doesNotMatch(text(spec(false)), /## DD Bot themes/)
+  assert.doesNotMatch(text(spec(true, 'trigger')), /## DD Bot themes/)
 })
 
 test('each tool sends an operation the API reads', async () => {

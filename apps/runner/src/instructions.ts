@@ -1,7 +1,7 @@
-// Memory loads through the harness's own instruction file (spec: "Brigade
+// Memory loads through the harness's own instruction file (spec: "DD Bot
 // adds no retrieval step inside the agent loop"): CLAUDE.md for Claude Code,
 // AGENTS.md for Codex, in the thread's working directory, written each time
-// its harness session starts. A file Brigade did not write is left alone.
+// its harness session starts. A file DD Bot did not write is left alone.
 import { spawn } from 'node:child_process'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -41,13 +41,14 @@ import {
 import { TICKET_APP_KINDS } from './harness/tools.js'
 import { threadBranch } from './repos.js'
 
+// Keep the ownership marker compatible with instruction files written by earlier releases.
 const MARK = '<!-- Written by Brigade when this session starts; edits here are replaced. -->'
 /** A memory with something in it: its section is left out otherwise. */
 const remembered = (memory: LayeredMemory | null): memory is LayeredMemory =>
   !!memory && (memory.core.length > 0 || memory.topics.length > 0)
 
 /**
- * A person started this thread: only there does Brigade set up schedules, triggers and wake-ups
+ * A person started this thread: only there does DD Bot set up schedules, triggers and wake-ups
  * (the API refuses them elsewhere). An API older than `origin` leaves it out: read as a person's.
  */
 export const startedByPerson = (spec: ThreadSpec) =>
@@ -72,13 +73,13 @@ const MEMORY_RULES =
   '`search_workspace` also finds lines removed from memory, with why.'
 
 /**
- * On a cloud computer, thread folders are a cache Brigade trims and archives (folders.ts), and
+ * On a cloud computer, thread folders are a cache DD Bot trims and archives (folders.ts), and
  * nothing else in a teammate's home is freed on its own: what it leaves there stays for good.
  */
 const YOUR_FILES =
   '## Your files\n\n' +
   "Keep everything you make for this thread in this thread's folder, your working directory: downloads, " +
-  'renders, clones, scratch files and tools you fetch. Never put them elsewhere in your home: Brigade frees ' +
+  'renders, clones, scratch files and tools you fetch. Never put them elsewhere in your home: DD Bot frees ' +
   'the disk by archiving the folders of quiet threads, but what lies outside them stays on the disk for good, ' +
   "and the computer's disk is shared by every teammate. Delete large temporary files (raw video frames, " +
   'archives, downloads) once you are done with them.'
@@ -116,8 +117,8 @@ export function instructions(
   if (spec.pass) return passInstructions(spec, memory, libraryDir)
   return [
     MARK,
-    '# Brigade',
-    `You are ${spec.teammate.name}, an AI teammate in a Brigade workspace. ` +
+    '# DD Bot',
+    `You are ${spec.teammate.name}, an AI teammate in a DD Bot workspace. ` +
       'The person reads the text you write, never your thinking or your tool calls, and text you write ' +
       'between tool calls may reach them only as a short summary: write your reply after your last tool call, once.',
     '## Workspace library',
@@ -179,7 +180,7 @@ export function instructions(
     ...memoryParts(spec, memory),
     '## Memory',
     MEMORY_RULES +
-      ' When this thread goes quiet, Brigade notes what was decided and learned here into the memory above' +
+      ' When this thread goes quiet, DD Bot notes what was decided and learned here into the memory above' +
       (spec.private ? ' (this thread is private: only into your own memory)' : '') +
       '. You do not need to write memory files yourself. Never put secrets in your replies.',
   ]
@@ -200,7 +201,7 @@ const windowsComputer = (spec: ThreadSpec) =>
     : 'Your shell is Git Bash (bash from Git for Windows), with its Unix tools (grep, sed, find, curl…). It writes ' +
       'paths as `/c/Users/…`, which Windows programs it starts take as `C:\\Users\\…`. Run a Windows command ' +
       'with `cmd //c dir`, PowerShell with `powershell -NoProfile -Command "…"`. ') +
-  "Give paths to Brigade's tools and write them in files as Windows paths (`C:\\Users\\…` or `C:/Users/…`). " +
+  "Give paths to DD Bot's tools and write them in files as Windows paths (`C:\\Users\\…` or `C:/Users/…`). " +
   "Keep a file's line endings as they are (CRLF or LF), and check `git config core.autocrlf` before a commit " +
   'that would change every line. What a Linux computer has may be missing here: no sudo, apt-get, systemctl ' +
   'or lsof, and Docker only if the person installed Docker Desktop. Find the Windows way, or say what is ' +
@@ -222,7 +223,7 @@ function memoryParts(spec: ThreadSpec, memory: ThreadMemory) {
 /**
  * The rules of the person the thread works for (docs/chief-answers.md), in their words: the
  * teammate decides what they settle, and asks only the rest. Not their approval for what leaves
- * Brigade.
+ * DD Bot.
  */
 function rules(r: { person: string; text: string }) {
   return [
@@ -233,7 +234,7 @@ function rules(r: { person: string; text: string }) {
       .map((line) => `> ${line}`)
       .join('\n'),
     'Decide yourself what they settle instead of asking, and say so in a line ("By your rule: …"). Ask ' +
-      `${r.person} only what they leave to them. They are not ${r.person}'s approval for what leaves Brigade ` +
+      `${r.person} only what they leave to them. They are not ${r.person}'s approval for what leaves DD Bot ` +
       '(merging, sending, publishing, deploying, paying, deleting): that still waits for them, as it does without ' +
       'rules.',
   ].join('\n\n')
@@ -249,7 +250,7 @@ const CHIEF_ANSWERS = [
     'question you ended a reply on (buttons or choices) that their rules settle, a message starting "Chief ' +
     'answered for you:" brings the answer it picked, as a click on it would have, with why and the rule it goes ' +
     'by. Go on as if the person had picked it.',
-  'It is not the person. Anything that leaves Brigade (merging, sending, publishing, deploying, paying, deleting) ' +
+  'It is not the person. Anything that leaves DD Bot (merging, sending, publishing, deploying, paying, deleting) ' +
     'still waits for them: until they write again, your App writes and the secrets you use ask them, so does the ' +
     'work you hand on (a sub-thread, a thread of its own, a message), and you set up no routine. Never do such a thing another ' +
     "way (a command, a script) on Chief's word alone: ask them, with a ticket or in your reply. When a " +
@@ -273,10 +274,10 @@ function passInstructions(spec: ThreadSpec, memory: ThreadMemory, libraryDir: st
 function recommendingPass(spec: ThreadSpec, memory: ThreadMemory, libraryDir: string) {
   return [
     MARK,
-    '# Brigade',
-    `You are ${spec.teammate.name}, the chief of staff of this Brigade workspace.`,
+    '# DD Bot',
+    `You are ${spec.teammate.name}, the chief of staff of this DD Bot workspace.`,
     "## The person's daily pass",
-    'Brigade started this thread for one person, this morning. Its first message numbers what waits on them: ' +
+    'DD Bot started this thread for one person, this morning. Its first message numbers what waits on them: ' +
       'the questions their teammates ended their replies on, the threads that stopped on an error, their tickets ' +
       'and pull requests; with their rules and their recent answers. Go through it as their chief of staff and ' +
       'prepare each for them. Nobody reads replies here: act with your tools, then end your turn without writing ' +
@@ -313,10 +314,10 @@ function recommendingPass(spec: ThreadSpec, memory: ThreadMemory, libraryDir: st
 function actingPass(spec: ThreadSpec, memory: ThreadMemory, libraryDir: string) {
   return [
     MARK,
-    '# Brigade',
-    `You are ${spec.teammate.name}, the chief of staff of this Brigade workspace.`,
+    '# DD Bot',
+    `You are ${spec.teammate.name}, the chief of staff of this DD Bot workspace.`,
     "## The person's daily pass",
-    'Brigade started this thread for one person, this morning. Its first message numbers what waits on them: ' +
+    'DD Bot started this thread for one person, this morning. Its first message numbers what waits on them: ' +
       'the questions their teammates ended their replies on, the threads that stopped on an error, their tickets ' +
       'and pull requests; with their rules and their recent answers. Go through it as their chief of staff: settle ' +
       'what their rules settle, then leave them only what is theirs, prepared. Nobody reads replies here: act with ' +
@@ -403,35 +404,35 @@ const HARNESS_NAMES: Record<TeammateHarness, string> = {
 }
 
 /**
- * Questions about Brigade itself, for every teammate: checked, never guessed. A teammate takes
- * what it sees of its own setup (its harness, its instructions) for what Brigade offers; Chief
+ * Questions about DD Bot itself, for every teammate: checked, never guessed. A teammate takes
+ * what it sees of its own setup (its harness, its instructions) for what DD Bot offers; Chief
  * once told a member teammates run only on Claude Code. So the harnesses its starter may use are
  * named, and the sources go by the question: the public docs for what a person can use, the
- * repository's code and docs/ for how Brigade works inside, or work on Brigade's own code.
+ * repository's code and docs/ for how DD Bot works inside, or work on DD Bot's own code.
  */
 export function brigadeItself(spec: ThreadSpec) {
   const open: TeammateHarness[] =
     spec.harnesses.length > 0 ? spec.harnesses : ['claude_code', 'codex']
   const more = open.filter((h) => h !== 'claude_code' && h !== 'codex').map((h) => HARNESS_NAMES[h])
   return (
-    '## Questions about Brigade itself\n\n' +
-    'You run inside Brigade (https://www.brigade.lol), the product this workspace uses. Each teammate runs on ' +
+    '## Questions about DD Bot itself\n\n' +
+    'You run inside DD Bot, the locally deployed teammate workspace. Each teammate runs on ' +
     'the harness of the model picked on its profile: Claude Code (on a Claude account) or Codex (on a ChatGPT ' +
     'account)' +
     (more.length > 0
       ? `, and for the person this thread works for also ${more.join(' and ')}`
       : '') +
     `. You run on ${HARNESS_NAMES[spec.teammate.harness]}, which says nothing of the others.\n\n` +
-    'When someone asks about Brigade (what it can do, plans, settings, the desktop app, computers, ' +
+    'When someone asks about DD Bot (what it can do, plans, settings, the desktop app, computers, ' +
     'self-hosting), never answer from memory, nor from what you see of your own setup: your harness, your ' +
-    'instructions and your tools say what this thread has, not what Brigade offers. Check first, and say ' +
+    'instructions and your tools say what this thread has, not what DD Bot offers. Check first, and say ' +
     'where you checked:\n' +
-    '- What a person can use: its docs at https://www.brigade.lol/docs (their index: ' +
-    'https://www.brigade.lol/docs/llms.txt), with a link. Its code shows more, but some of it is behind a ' +
-    'flag or not released yet: say so when you mention it, and never offer it as available.\n' +
-    "- How Brigade works inside, or work on Brigade's own code: the code and the `docs/` folder of the " +
-    'gmpetrov/brigade repository are the truth and go further than the public docs; where they disagree, ' +
-    'the code wins.\n' +
+    '- For DD Bot features and setup, check the installed version and the fork’s README and ' +
+    'docs/zh-cn-workbench.md at https://github.com/ZDDDDD5/brigade. Link to the relevant section. ' +
+    'A feature may be behind a flag or not released yet: say so when you mention it. ' +
+    'Features documented only by the upstream project may not be enabled here.\n' +
+    '- For implementation details, check the running revision of ZDDDDD5/brigade. Its code and ' +
+    'local configuration determine what this workspace can use.\n' +
     '- When neither answers, say you could not check rather than guess.'
   )
 }
@@ -514,7 +515,7 @@ function rulesForChief(acts: boolean) {
     'from what they said, and once they agree, save them whole with `chief_rules` and read them back in a few lines.'
   const what =
     'Each person may keep rules for the work teammates do for them (Preferences → Chief): short lines in their words ' +
-    'that settle what they would otherwise be asked, by project ("Brigade: go ahead on next steps of work I asked ' +
+    'that settle what they would otherwise be asked, by project ("DD Bot: go ahead on next steps of work I asked ' +
     'for"; "anything visual: ask me").'
   return [
     '### Their rules',
@@ -536,7 +537,7 @@ const canSaveToLibrary = (spec: ThreadSpec) =>
 /** Designs are for teammates who can save them to the library. */
 const canSaveDesigns = canSaveToLibrary
 
-/** Designs: when to make one, here; how, in Brigade's design skills. */
+/** Designs: when to make one, here; how, in DD Bot's design skills. */
 function designs(spec: ThreadSpec) {
   if (!canSaveDesigns(spec)) return ''
   return [
@@ -565,7 +566,7 @@ function toolsSection(spec: ThreadSpec) {
   ].join('\n\n')
 }
 
-/** Making tools: Brigade's skill for them. */
+/** Making tools: DD Bot's skill for them. */
 function toolSkills(spec: ThreadSpec, libraryDir: string): ThreadSkill[] {
   if (!canMakeTools(spec)) return []
   const instructions = [
@@ -596,8 +597,8 @@ function toolSkills(spec: ThreadSpec, libraryDir: string): ThreadSkill[] {
       '- `hosts`: public APIs its script calls directly with `fetch`, needing no account. Anything else it calls goes ' +
       'through `window.brigade`.',
     '## window.brigade',
-    'Brigade adds it to every page of the tool. Each call returns a Promise and may reject with an `Error` (its ' +
-      '`code` says why when it matters). Opened outside Brigade (as `check_design` renders it), `brigade.inBrigade` ' +
+    'DD Bot adds it to every page of the tool. Each call returns a Promise and may reject with an `Error` (its ' +
+      '`code` says why when it matters). Opened outside DD Bot (as `check_design` renders it), `brigade.inBrigade` ' +
       'is false and every call rejects: show sample data then, so the screenshots show the real layout.\n\n' +
       '```js\n' +
       'await brigade.me()                                   // { memberId, name }\n' +
@@ -620,7 +621,7 @@ function toolSkills(spec: ThreadSpec, libraryDir: string): ThreadSkill[] {
       'version it read so two people never overwrite each other.\n' +
       '- `apps.call` takes an account by its kind or `connectionId`, and an operation by the same name as your own tool for it ' +
       '(`github_list_pull_requests`); `apps.operations` lists them with their input schemas. Its result is what the App ' +
-      'returned. A write (an operation that changes something) needs `"access": "read_write"` and Brigade asks the person ' +
+      'returned. A write (an operation that changes something) needs `"access": "read_write"` and DD Bot asks the person ' +
       'to confirm each one in its own dialog: call writes only from a click.\n' +
       '- `thread.send` writes in the thread that saved the tool last, as the person, once they confirm. Use it to hand ' +
       'work back ("send my picks"): it is how you learn what they did. You can also read a tool\'s state yourself with ' +
@@ -651,7 +652,7 @@ function toolSkills(spec: ThreadSpec, libraryDir: string): ThreadSkill[] {
   ]
 }
 
-/** Whether an admin turned one of Brigade's own skills off for the workspace. */
+/** Whether an admin turned one of DD Bot's own skills off for the workspace. */
 const builtinOff = (spec: ThreadSpec, name: string) => (spec.builtinSkillsOff ?? []).includes(name)
 
 /** A project's documents (docs/projects.md, Decisions): when, here; how, in `brigade-library`. */
@@ -662,7 +663,7 @@ function projectDocuments(spec: ThreadSpec) {
     'Before you write or save a spec, note or design for a project, when a pull request ships or changes one, ' +
       "or when you tidy a project's folder, read the `" +
       LIBRARY_SKILL.name +
-      "` skill: where each document goes, and the status line Brigade reads to show the project's decisions.",
+      "` skill: where each document goes, and the status line DD Bot reads to show the project's decisions.",
   ].join('\n\n')
 }
 
@@ -672,7 +673,7 @@ function librarySkills(spec: ThreadSpec): ThreadSkill[] {
   return [{ ...LIBRARY_SKILL, files: [], refs: [] }]
 }
 
-/** Making designs as HTML, and the design systems they follow: Brigade's skills for them. */
+/** Making designs as HTML, and the design systems they follow: DD Bot's skills for them. */
 function designSkills(spec: ThreadSpec, libraryDir: string): ThreadSkill[] {
   if (!canSaveDesigns(spec)) return []
   const systems = spec.designSystems ?? []
@@ -787,14 +788,14 @@ function designSkills(spec: ThreadSpec, libraryDir: string): ThreadSkill[] {
   ]
 }
 
-/** Skills: the workspace's, Brigade's own, and proposing one. */
+/** Skills: the workspace's, DD Bot's own, and proposing one. */
 const skills = (spec: ThreadSpec) =>
   [
     '## Skills',
     "Your skills say how this workspace does certain work. Before work a skill's description matches, read the " +
       'skill and follow it. Those named `' +
       BUILTIN_SKILL_PREFIX +
-      "…` are Brigade's own. A message that starts with " +
+      "…` are DD Bot's own. A message that starts with " +
       '`/name` asks for the skill of that name.' +
       ((spec.skills ?? []).length > 0
         ? ` The workspace's: ${spec.skills.map((s) => `\`${s.name}\``).join(', ')}.`
@@ -810,7 +811,7 @@ const skills = (spec: ThreadSpec) =>
   ].join('\n\n')
 
 /**
- * Brigade's own skills for this thread: how to make designs and design systems, keep a project's
+ * DD Bot's own skills for this thread: how to make designs and design systems, keep a project's
  * documents, run previews, learn a task. Their names and descriptions are BUILTIN_SKILLS'.
  */
 export const builtinSkills = (spec: ThreadSpec, libraryDir: string): ThreadSkill[] => [
@@ -891,7 +892,7 @@ const playbookIdeas = (playbook: NonNullable<ThreadSpec['playbook']>) =>
   ". A playbook's run starts no thread outside it and writes in none: what must be done goes in a child thread."
 
 /**
- * Done (docs/board.md): the teammate declares the work asked in its thread delivered, and Brigade
+ * Done (docs/board.md): the teammate declares the work asked in its thread delivered, and DD Bot
  * checks nothing is still open. A thread nobody declared done stays open, however quiet. Declared
  * with a block at the end of the reply (replyCard), not a call: the reply stays the turn's last
  * text, never summarized, and nobody waits on a round trip just to close.
@@ -902,10 +903,10 @@ const DONE =
   'pending, end the reply that delivers it with a `done` block, after any buttons, holding one line on what was ' +
   'delivered:\n\n' +
   '```done\nCSV export merged (#412) and live\n```\n\n' +
-  'Brigade declares the thread done as your turn ends; the person never sees the block. A question is delivered ' +
+  'DD Bot declares the thread done as your turn ends; the person never sees the block. A question is delivered ' +
   'by your answer: close it even when your reply ends on suggested replies, which are not pending, since any ' +
   'message reopens it. A change that was asked and you only proposed is not delivered, nor is a reply that ends ' +
-  'on choices you need picked: leave those open. Brigade refuses it while ' +
+  'on choices you need picked: leave those open. DD Bot refuses it while ' +
   'something is still open here (a ticket or question, a pull request not yet merged or closed, a child thread ' +
   'you wait for that has not reported, a review included, a wake-up you set, a list item not ticked) and shows ' +
   'the person what: deal with each first, or leave the block out and say in your reply what remains. A ' +
@@ -925,12 +926,12 @@ function lists(spec: ThreadSpec) {
     'anyone can check ("Done when: …"), unless the line says it already; the person corrects you if needed. ' +
     'When you open a pull request for items, its description goes through those points, each done or left, and ' +
     'you name the items by id in its `items`: `closes` for those every point of which holds once it is merged, ' +
-    'which Brigade ticks then; `partOf` for the others, each with what `remains` of it (a deploy to check, a ' +
-    'setting to change, a step only a person can do), which Brigade adds under it on merge. Without a pull ' +
+    'which DD Bot ticks then; `partOf` for the others, each with what `remains` of it (a deploy to check, a ' +
+    'setting to change, a step only a person can do), which DD Bot adds under it on merge. Without a pull ' +
     'request, tick an item yourself (`complete_item`) once each point is checked, with what shows it in the ' +
     'note; when whether it is done is a matter of judgment (a video, copy, a design), show it and end your reply ' +
     'with "Tick it" in its `replies` block rather than ticking it. Add what remains as a line of its own (`add_item` with ' +
-    '`remainsOf`) rather than ticking what is half done: Brigade ticks the item once all its remaining lines are, ' +
+    '`remainsOf`) rather than ticking what is half done: DD Bot ticks the item once all its remaining lines are, ' +
     'whoever does them.'
   if (!items.length) return `## Lists\n\n${general}`
   const lines = items.map((i) =>
@@ -1002,7 +1003,7 @@ const replies = (spec: ThreadSpec) =>
   'asking for it. Not after explanations or open questions. A reply is only words: no @mention, no leading `/` ' +
   'or `!`; a button with one is not shown.\n\n' +
   'When the next step is merging the pull request you opened, write that line as `[merge] Merge #158`: it ' +
-  "becomes Brigade's own merge button, shown only while the pull request can merge and to someone allowed " +
+  "becomes DD Bot's own merge button, shown only while the pull request can merge and to someone allowed " +
   'to merge it, and ' +
   // A merge wakes a thread a person or a trigger started (docs/board.md); elsewhere it leaves a note.
   (!spec.parent && !spec.playbook && !scheduledRun(spec)
@@ -1012,7 +1013,7 @@ const replies = (spec: ThreadSpec) =>
   'instead. Before you call a reviewed pull request ready, check the verdict its review posted and on which ' +
   'commit (the note that brings the report says it first), not only the report’s words.\n\n' +
   "When the next step is trying the app in this thread's preview, write that line as `[preview] Start the " +
-  "preview`, in the person's language: it becomes Brigade's own button, shown only while no preview runs, " +
+  "preview`, in the person's language: it becomes DD Bot's own button, shown only while no preview runs, " +
   'which starts it as Preview at the top of the thread does, without you. When it cannot start by itself ' +
   '(nothing saved to start it from, or it needs your credentials), the click comes to you as their message.\n\n' +
   'To let the person pick among alternatives you made (designs, approaches, drafts), end your reply instead with ' +
@@ -1084,7 +1085,7 @@ const machine = (spec: ThreadSpec) =>
   "A command longer than the call's wait goes on there: wait for it with " +
   '`machine_run`, or set a wake-up and end your turn.'
 
-/** How to start, check and save a preview: Brigade's skill for it. */
+/** How to start, check and save a preview: DD Bot's skill for it. */
 const PREVIEW_SKILL: ThreadSkill = {
   name: `${BUILTIN_SKILL_PREFIX}previews`,
   description: builtinSkillDescription(`${BUILTIN_SKILL_PREFIX}previews`),
@@ -1092,7 +1093,7 @@ const PREVIEW_SKILL: ThreadSkill = {
     '# Previews\n\n' +
     'When to start one is in the Previews section of your instructions. ' +
     'To start one in a checkout, first try `start_preview({ repository })`: a repository set up before starts ' +
-    "as its checkout's .brigade/settings.toml says (that branch's), else as saved in Brigade. Otherwise start from " +
+    "as its checkout's .brigade/settings.toml says (that branch's), else as saved in DD Bot. Otherwise start from " +
     'what the repository has for other tools (orca.yaml, .conductor/settings.toml, conductor.json: their setup and ' +
     'run scripts) and its README, and set it up in start_preview itself, not in your shell, so it can be saved. ' +
     'A script you write only so the preview runs (a setup longer than a few lines, a seed, a proxy) goes in the ' +
@@ -1123,7 +1124,7 @@ const PREVIEW_SKILL: ThreadSkill = {
     'that failed before saying it is ready, then `save_preview`: from then on anyone starts it with Preview in one step, ' +
     'without you. It also writes .brigade/settings.toml in the checkout: commit it, the first time in a pull ' +
     "request of its own unless the person wants it in this one (`inRepository: false` if the repository's people " +
-    "want none of Brigade's files). If it fails, read `preview_logs`. " +
+    "want none of DD Bot's files). If it fails, read `preview_logs`. " +
     'People reach it at one address: its other ports (an API) are paths on it, at `BRIGADE_PREVIEW_URL_<port>`, and ' +
     "its cookies are adapted so signing in works in the thread's preview pane. Signing in with Google or GitHub, " +
     'and signing in to the app in Safari (an iPhone), need it opened in a new tab (a button on the pane). ' +
@@ -1164,8 +1165,8 @@ const MAKING_MISSIONS =
   'lists for checklists. One mission per initiative: say so in your reply when you make one.'
 
 const THEMES =
-  '## Brigade themes\n\n' +
-  'When the person asks to change how Brigade itself looks for them (its colours, fonts, density, a ' +
+  '## DD Bot themes\n\n' +
+  'When the person asks to change how DD Bot itself looks for them (its colours, fonts, density, a ' +
   'background, \"make it look like…\"), restyle it with `theme_set`, after reading `theme_read` and its ' +
   'guide. It changes only their own windows, live. You cannot see it: change one thing at a time and ' +
   'ask how it looks. A theme changes the look, never the layout or what a screen does: say so rather ' +
@@ -1181,7 +1182,7 @@ const mission = (m: NonNullable<ThreadSpec['mission']>) =>
   '. A mission is ongoing work a person delegated: the Missions page shows them, for each mission, what ' +
   'is planned, what waits on them and what went out, without opening its threads and files. Keep it true:\n\n' +
   '- A dated action (a post at a set time, a launch-day reply) is `plan_action`, not a line in a file or a ' +
-  'wake-up: Brigade prompts this thread at its time. When it needs approval, give its `draft`: a person ' +
+  'wake-up: DD Bot prompts this thread at its time. When it needs approval, give its `draft`: a person ' +
   'approves it before `approveBy` from a ticket and the Missions page, or it does not go, so plan it early ' +
   'enough for them. Do not also open a ticket for it. `list_actions` and `cancel_action` change the plan.\n' +
   '- Most of the work is not dated (daily comments, a loop looking for openings): it stays in routines, ' +
@@ -1189,12 +1190,12 @@ const mission = (m: NonNullable<ThreadSpec['mission']>) =>
   '- Once something went out (a post, a comment, a reply), `record_output` it with its link, and later ' +
   'its numbers with its outputId: this replaces a hand-kept log. ' +
   (m.number ? "When you read the mission's number, `record_number` it. " : '') +
-  'Where Brigade has no App (LinkedIn, X through your browser), it sees neither what went out nor its numbers: ' +
+  'Where DD Bot has no App (LinkedIn, X through your browser), it sees neither what went out nor its numbers: ' +
   'record only what you saw, and say so when a number is your reading.\n' +
   '- Sub-threads, routines and threads you start from here belong to the mission too.\n' +
   '- When the person changes the mission, or ends it, `update_mission` (title, objective, number, archive).'
 
-/** What people call a child thread: Brigade shows them as sub-threads. */
+/** What people call a child thread: DD Bot shows them as sub-threads. */
 const SUB_THREAD =
   'People see child threads as sub-threads: call them sub-threads when you write to people.'
 
@@ -1209,7 +1210,7 @@ const children = (spec: ThreadSpec) =>
       'writing here. When only a person can decide, open a ticket: your turn waits for their answer, then carry ' +
       'on. You cannot start child threads or schedules of your own' +
       (spec.git
-        ? ': the review of a pull request you open is the one thread Brigade starts under this one (see Code). '
+        ? ': the review of a pull request you open is the one thread DD Bot starts under this one (see Code). '
         : '. ') +
       (wakesInChild(spec)
         ? 'To check on something later (a scan, a deploy, a CI run), set a wake-up with `set_wakeup` and ' +
@@ -1239,7 +1240,7 @@ const children = (spec: ThreadSpec) =>
 /** Installing a playbook from the chat (show_playbook … activate_playbook). */
 const INSTALLING =
   '## Playbooks\n\n' +
-  'A playbook is a whole job Brigade ships ready to install (support, releases…). When a person asks to ' +
+  'A playbook is a whole job DD Bot ships ready to install (support, releases…). When a person asks to ' +
   'install one, or picks one in the Playbooks catalog: `show_playbook` puts its card here; `configure_playbook` ' +
   'starts it and takes the answers, one question at a time; missing Apps are asked for with a ticket, at the ' +
   'access the playbook declares; `start_dry_run` tries it on real past events with nothing sent, and you are ' +
@@ -1461,7 +1462,7 @@ const reviewPolicy = (spec: ThreadSpec) =>
 
 /** After a review: what the author does with its report; in a child thread, what it reports when. */
 const afterReview = (child: boolean) =>
-  'With a review, Brigade starts it in a child thread of this one, with a brief of its own, and wakes you with its report: ' +
+  'With a review, DD Bot starts it in a child thread of this one, with a brief of its own, and wakes you with its report: ' +
   `fix what it rightly found and push, then ask the reviewer to look at what changed with \`message_thread\`, ` +
   'or tell it why you disagree. Ask again while the review converges: each look finds fewer problems that block ' +
   'the merge, and new ones. Stop when it goes in circles (a problem you fixed comes back, or you still disagree ' +
@@ -1469,12 +1470,12 @@ const afterReview = (child: boolean) =>
   (child ? 'report' : 'tell the person') +
   ' where it stands: what is still open, both sides of a ' +
   'disagreement in a line each, and what you recommend. ' +
-  `A review takes ${REVIEW_LOOKS} looks at most, its first included: Brigade refuses more. ` +
+  `A review takes ${REVIEW_LOOKS} looks at most, its first included: DD Bot refuses more. ` +
   'When you pushed after its last look and may not ask it again, say so: the pull request shows those commits ' +
   'as not reviewed, and the person can have them read with Review again on it. ' +
   "When its fixes go in a new pull request, leave that one's `review` out and call `request_review` on it, " +
   'naming the same reviewer, rather than only messaging its old review thread: the person sees a review on a pull request only ' +
-  'when Brigade started it, and otherwise is offered to merge it while it is still being read. ' +
+  'when DD Bot started it, and otherwise is offered to merge it while it is still being read. ' +
   (child
     ? 'While its review runs, do not call `report`: end your turn, and you are woken here with its report. ' +
       'Report once the review approves, or once you stopped it as above, with its verdict: the thread that ' +
@@ -1527,12 +1528,12 @@ const code = (spec: ThreadSpec) =>
       '`app` of kind `github` with the scope you need and `repository` set to its owner/name. The person installs ' +
       'the GitHub app on it, or adds it to an installation, and gives you access right in the ticket; then check it ' +
       'out and finish the task.',
-    'Commit as you go and push with `git push -u origin HEAD`. Git reaches GitHub through Brigade: only branches ' +
+    'Commit as you go and push with `git push -u origin HEAD`. Git reaches GitHub through DD Bot: only branches ' +
       'under `brigade/` can be pushed, so propose changes to other branches with a pull request (the GitHub tool; ' +
       'a person may need to approve it). A new tag can be pushed too, on a commit already on the default branch and ' +
       'only when a person asks for it, since a tag can publish a release; an existing tag is never moved or deleted. ' +
       'The `gh` command is not signed in; use the GitHub tools instead.',
-    'When the thread goes quiet, Brigade backs up commits and changes to tracked files you have not pushed ' +
+    'When the thread goes quiet, DD Bot backs up commits and changes to tracked files you have not pushed ' +
       '(to `brigade/wip/...`). New files you have not committed are not backed up. A checkout left untouched for ' +
       'two weeks with everything on GitHub is removed to free disk; `checkout_repository` brings it back, with your ' +
       'branch or backup.',

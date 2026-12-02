@@ -525,7 +525,7 @@ test('on a Mac: no answer is an error with what it printed, and an old helper as
   })
   await assert.rejects(
     macDesktopExec(old.computer, async () => ({ path: '/b' }))(['snapshot']),
-    /update Brigade\.app/,
+    /update the desktop installation/,
   )
   await assert.rejects(
     macDesktopExec(old.computer, async () => undefined)(['snapshot']),

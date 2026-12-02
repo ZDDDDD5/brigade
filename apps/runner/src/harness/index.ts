@@ -2310,7 +2310,7 @@ export class HarnessThread {
             linux
               ? 'Brigade.app is not installed on this computer, or has never been opened. Ask the ' +
                   'person to install Brigade.app for Linux and open it, then try again.'
-              : '找不到 Mac 电脑操作组件 Brigade Computer Use。使用 DD Bot 本地版时，在 macOS 14 或更高版本上重新运行 ' +
+              : '找不到 Mac 电脑操作组件。使用 DD Bot 本地版时，在 macOS 14 或更高版本上重新运行 ' +
                   'apps/desktop/local-macos/install.sh 即可补装。使用 Brigade 桌面版时，请检查其安装。',
           )
         return client.request(
