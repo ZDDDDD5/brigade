@@ -6459,7 +6459,7 @@
                        <button
                          type="button"
 -                        aria-label={`${data.user.name}: settings, usage, theme, help and sign out`}
-+                        aria-label={`${data.user.name}: 设置、使用、主题、帮助和签名`}
++                        aria-label={`${data.user.name}: 设置、用量、主题、帮助和退出登录`}
                          className="focus-visible:ring-sidebar-ring shrink-0 rounded-full outline-none focus-visible:ring-2"
                        >
                          <Avatar className="size-9 group-data-[collapsible=icon]:size-8">
@@ -19830,7 +19830,7 @@
              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                <span className="font-semibold">
 -                {app ? `Link this ${app.name}` : 'Link your machine'}
-+                {localMac ? '连接其他电脑' : '连接电脑'}
++                {localMac ? '在本机终端配对' : '连接电脑'}
                </span>
                <span className="text-sm text-muted-foreground">
                  {link
@@ -19842,8 +19842,8 @@
 -                  : 'A teammate there acts as you and asks before each write or command'}
 +                  ? `${!localMac && app && link.appLink
 +                        ? `安装 ${app.os} 兼容客户端后，在客户端中打开配对链接。${windows ? ` ${WINDOWS_UNSIGNED_HINT}` : ''}`
-+                        : '在要连接的 Mac 或 Linux 电脑上打开终端，运行以下命令。'}配对码仅可使用一次，有效期至 ${new Date(link.expiresAt).toLocaleTimeString()}.`
-+                  : "生成一次性配对码，让这台电脑为工作区运行任务。"}
++                        : '请在电脑的终端中运行以下命令。'}配对码仅可使用一次，有效期至 ${new Date(link.expiresAt).toLocaleTimeString()}.`
++                  : "生成一次性配对码，将电脑连接到当前工作区。"}
                </span>
              </span>
            </button>
