@@ -37,8 +37,8 @@ export class ComputerUseError extends Error {
 }
 
 /**
- * The installed helper app: $BRIGADE_COMPUTER_USE_APP (Brigade.app sets it), the one inside
- * Brigade.app (for a runner started in a terminal), ~/Applications or /Applications. On Linux,
+ * The installed helper app: $BRIGADE_COMPUTER_USE_APP, the one inside DD Bot or Brigade,
+ * or a standalone install in ~/Applications or /Applications. On Linux,
  * Brigade.app's own executable, as it last wrote it.
  */
 export function computerUseApp(platform = process.platform): string | undefined {
@@ -55,6 +55,8 @@ export function computerUseApp(platform = process.platform): string | undefined 
   if (platform !== 'darwin') return
   const candidates = [
     process.env.BRIGADE_COMPUTER_USE_APP,
+    join('/Applications/DD Bot.app/Contents/Helpers', COMPUTER_USE_APP),
+    join(homedir(), 'Applications/DD Bot.app/Contents/Helpers', COMPUTER_USE_APP),
     join('/Applications/Brigade.app/Contents/Resources', COMPUTER_USE_APP),
     join(homedir(), 'Applications/Brigade.app/Contents/Resources', COMPUTER_USE_APP),
     join(homedir(), 'Applications', COMPUTER_USE_APP),

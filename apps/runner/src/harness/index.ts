@@ -2295,7 +2295,6 @@ export class HarnessThread {
     const linux = process.platform === 'linux'
     if (!linux && process.platform !== 'darwin') return
     if (linux && !computerUseApp() && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) return
-    const client = computerUseClient()
     /** On Linux, the helper reads apps through the runner's agent-desktop: its path goes along. */
     const withAgentDesktop = async (method: string, signal?: AbortSignal) => {
       if (!linux || ['status', 'cancel', 'run', 'capture'].includes(method)) return {}
@@ -2303,28 +2302,28 @@ export class HarnessThread {
       return binary ? { agentDesktop: binary.path } : {}
     }
     return {
-      request: async (method, params, signal, options) =>
-        client
-          ? client.request(
-              method,
-              {
-                ...params,
-                ...(await withAgentDesktop(method, signal)),
-                session: { id: `${this.key}:${this.prompts}`, label: this.spec.teammate.name },
-              },
-              signal,
-              options,
-            )
-          : Promise.reject(
-              new ComputerUseError(
-                'not_installed',
-                linux
-                  ? 'Brigade.app is not installed on this computer, or has never been opened. Ask the ' +
-                      'person to install Brigade.app for Linux and open it, then try again.'
-                  : 'Brigade Computer Use is not installed on this Mac. Ask the person to install Brigade.app ' +
-                      '(it includes it), then try again.',
-              ),
-            ),
+      request: async (method, params, signal, options) => {
+        const client = computerUseClient()
+        if (!client)
+          throw new ComputerUseError(
+            'not_installed',
+            linux
+              ? 'Brigade.app is not installed on this computer, or has never been opened. Ask the ' +
+                  'person to install Brigade.app for Linux and open it, then try again.'
+              : '找不到 Mac 电脑操作组件 Brigade Computer Use。使用 DD Bot 本地版时，在 macOS 14 或更高版本上重新运行 ' +
+                  'apps/desktop/local-macos/install.sh 即可补装。使用 Brigade 桌面版时，请检查其安装。',
+          )
+        return client.request(
+          method,
+          {
+            ...params,
+            ...(await withAgentDesktop(method, signal)),
+            session: { id: `${this.key}:${this.prompts}`, label: this.spec.teammate.name },
+          },
+          signal,
+          options,
+        )
+      },
       ...this.computerBase(),
     }
   }

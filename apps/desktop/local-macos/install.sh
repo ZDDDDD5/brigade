@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build on the destination Mac; only a service launcher's path is stored in the bundle.
+# Build the workbench and its computer-use helper on the destination Mac.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
@@ -23,6 +23,11 @@ mkdir -p "$app/MacOS" "$app/Resources"
 export MACOSX_DEPLOYMENT_TARGET=13.0
 xcrun swiftc -swift-version 5 -O "$here/DDBot.swift" -o "$app/MacOS/DDBot"
 cp "$root/apps/desktop/assets/icon.icns" "$app/Resources/AppIcon.icns"
+if [[ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ]]; then
+  helper="$("$root/apps/computer-use-macos/scripts/build.sh" --native)"
+  mkdir -p "$app/Helpers"
+  ditto "$helper" "$app/Helpers/Brigade Computer Use.app"
+fi
 info="$app/Info.plist"
 plutil -create xml1 "$info"
 add() { plutil -insert "$1" -string "$2" "$info"; }
@@ -45,7 +50,7 @@ if [[ -n "${DDBOT_START_COMMAND:-}" || -x "$root/.local-run/start.command" ]]; t
   add DDBotServiceLauncher "$launcher"
 fi
 codesign --force --sign - "$stage/DD Bot.app"
-codesign --verify --strict "$stage/DD Bot.app"
+codesign --verify --deep --strict "$stage/DD Bot.app"
 if [[ -e "$bundle" ]]; then mv "$bundle" "$stage/previous.app"; fi
 mv "$stage/DD Bot.app" "$bundle"
 echo "Installed $bundle"

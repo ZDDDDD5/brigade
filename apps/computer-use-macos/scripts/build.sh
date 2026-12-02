@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build "Brigade Computer Use.app" into build/, signed; --install also copies it
-# to ~/Applications, where the runner looks for it.
+# to ~/Applications, where the runner looks for it. --native builds for this Mac.
 #
 # Signing: BRIGADE_SIGN_IDENTITY (e.g. "Developer ID Application: …"), else the
 # first Developer ID Application identity in the keychain, else ad hoc. macOS
@@ -14,8 +14,12 @@ if [ "$(uname)" != Darwin ]; then
 fi
 NAME="Brigade Computer Use"
 APP="build/$NAME.app"
-swift build -c release --arch arm64 --arch x86_64 >&2
-BIN="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/BrigadeComputerUse"
+build=(swift build -c release)
+if [ "${1:-}" != --native ]; then
+  build+=(--arch arm64 --arch x86_64)
+fi
+"${build[@]}" >&2
+BIN="$("${build[@]}" --show-bin-path)/BrigadeComputerUse"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
