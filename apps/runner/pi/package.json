@@ -4,5 +4,11 @@
   "description": "Pi's dependencies, which runners install on first use (src/pi-package.ts) rather than carry in their bundle.",
   "dependencies": {
     "@ai-sdk/harness-pi": "1.0.190"
+  },
+  "pnpm": {
+    "overrides": {
+      "cross-spawn@>=7.0.0 <7.1.0": "7.1.0",
+      "minimatch@>=11.0.0 <11.0.8": "11.0.9"
+    }
   }
 }
